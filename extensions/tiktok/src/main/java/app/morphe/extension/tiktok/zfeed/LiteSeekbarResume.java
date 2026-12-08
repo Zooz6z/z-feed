@@ -389,12 +389,18 @@ public final class LiteSeekbarResume {
                 if (child.isShown()) {
                     outFeedState[1] = true;
                 }
-                if (hideNative && isNativeSeek) {
-                    if (child.getAlpha() != 0f) child.setAlpha(0f);
-                    child.setClickable(false);
-                    child.setFocusable(false);
-                } else if (isNativeSeek) {
-                    if (child.getAlpha() == 0f) child.setAlpha(1f);
+            }
+            // ONLY ever hide a leaf SeekBar (never a ViewGroup like VideoSeekBarMaskView!)
+            if (isNativeSeek && !(child instanceof ViewGroup)) {
+                int maxBarH = LiteLiquidGlass.dp(child.getContext(), 64);
+                if (child.getHeight() <= maxBarH) {
+                    if (hideNative) {
+                        if (child.getAlpha() != 0f) child.setAlpha(0f);
+                        child.setClickable(false);
+                        child.setFocusable(false);
+                    } else if (child.getAlpha() == 0f) {
+                        child.setAlpha(1f);
+                    }
                 }
             }
 
