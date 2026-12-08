@@ -90,6 +90,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          rm -f gradle/verification-metadata.xml
           chmod +x gradlew
           ./gradlew :patches:generatePatchesList --dependency-verification=off --continue --no-daemon
           ./gradlew :patches:buildAndroid --dependency-verification=off --continue --stacktrace --no-daemon
