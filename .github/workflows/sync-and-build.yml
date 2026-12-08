@@ -1,0 +1,154 @@
+name: Sync Upstream HushFeed & Build Z-Feed Bundle
+
+on:
+  schedule:
+    # Check SysAdminDoc/hushfeed every 12 hours automatically
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: 'Force rebuild and publish release even if no upstream changes'
+        required: false
+        default: 'true'
+        type: boolean
+  push:
+    branches:
+      - main
+    paths:
+      - 'branding.json'
+      - 'scripts/apply-branding.py'
+      - 'patches/src/main/kotlin/app/morphe/patches/tiktok/zfeed/**'
+      - 'extensions/tiktok/src/main/java/app/morphe/extension/tiktok/zfeed/**'
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync upstream SysAdminDoc/hushfeed
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/SysAdminDoc/hushfeed.git || git remote set-url upstream https://github.com/SysAdminDoc/hushfeed.git
+          git fetch upstream main
+
+          BEFORE=$(git rev-parse HEAD)
+          UPSTREAM_HEAD=$(git rev-parse upstream/main)
+
+          if git merge-base --is-ancestor "$UPSTREAM_HEAD" HEAD; then
+            echo "Already up to date with upstream."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New upstream commits found! Merging cleanly..."
+            # Prefer upstream changes on upstream-owned files while preserving our custom files
+            git merge --no-edit -X theirs upstream/main || {
+              echo "Resolving any remaining conflicts in favor of upstream..."
+              git checkout --theirs .
+              git add -A
+              git commit -m "chore: sync upstream SysAdminDoc/hushfeed"
+            }
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide whether to build
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "push" ] || [ "${{ steps.sync.outputs.changed }}" = "true" ]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Apply Z-Feed branding
+        if: steps.decide.outputs.should_build == 'true'
+        run: |
+          python3 scripts/apply-branding.py
+
+      - name: Set up JDK 21
+        if: steps.decide.outputs.should_build == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Android SDK
+        if: steps.decide.outputs.should_build == 'true'
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+
+      - name: Build Morphe patch bundle (.mpp)
+        if: steps.decide.outputs.should_build == 'true'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :patches:generatePatchesList :patches:buildAndroid --no-daemon
+
+      - name: Prepare release metadata & patches-bundle.json
+        if: steps.decide.outputs.should_build == 'true'
+        id: meta
+        run: |
+          MPP_FILE=$(ls patches/build/release/patches-*.mpp | head -n 1)
+          if [ -z "$MPP_FILE" ]; then
+            echo "ERROR: .mpp bundle not found!"
+            exit 1
+          fi
+          BASE_VERSION=$(grep -E '^version\s*=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          TAG="v${BASE_VERSION}-zfeed-${SHORT_SHA}"
+          MPP_NAME=$(basename "$MPP_FILE")
+
+          echo "mpp_file=$MPP_FILE" >> "$GITHUB_OUTPUT"
+          echo "mpp_name=$MPP_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${BASE_VERSION}" >> "$GITHUB_OUTPUT"
+
+          python3 - << EOF
+          import json, datetime
+          from pathlib import Path
+
+          branding = json.loads(Path("branding.json").read_text(encoding="utf-8"))
+          brand = branding.get("brand_name", "Z-Feed")
+          desc = branding.get("description", f"{brand} custom Morphe patches.")
+
+          bundle = {
+              "created_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"),
+              "description": f"{brand} v${BASE_VERSION} (synced with SysAdminDoc/hushfeed).\\n\\n{desc}",
+              "download_url": f"https://github.com/${{ github.repository }}/releases/download/${TAG}/${MPP_NAME}",
+              "signature_download_url": "",
+              "version": "${BASE_VERSION}"
+          }
+          Path("patches-bundle.json").write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+          EOF
+
+      - name: Publish GitHub Release with .mpp bundle
+        if: steps.decide.outputs.should_build == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Z-Feed ${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.tag }})"
+          body: |
+            Auto-built Z-Feed Morphe patch bundle synced with `SysAdminDoc/hushfeed`.
+            Includes TikTok Lite floating shortcut, smooth seekbar, and auto-resume after scrolling.
+          files: |
+            ${{ steps.meta.outputs.mpp_file }}
+
+      - name: Commit updated patches-bundle.json and branding back to main
+        if: steps.decide.outputs.should_build == 'true'
+        run: |
+          git add patches-bundle.json patches-list.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): publish ${{ steps.meta.outputs.tag }}"
+            git push origin HEAD:main
+          fi
