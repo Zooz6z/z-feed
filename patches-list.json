@@ -14538,7 +14538,7 @@
     },
     {
       "name": "Z-Feed Lite seekbar and auto-resume",
-      "description": "Adds a smooth interactive seekbar (with -10s/+10s and time preview) and automatic playback resume after scrolling away and returning to a video in TikTok Lite.",
+      "description": "Adds a smooth Liquid Glass seekbar (feed-only, hides native TikTok seekbar, live progress + -10s/+10s) and automatic resume after scrolling in TikTok Lite.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -14577,7 +14577,7 @@
     },
     {
       "name": "Z-Feed floating shortcut",
-      "description": "Adds a draggable in-app floating shortcut button inside TikTok Lite to open Z-Feed settings with one tap, or long-press for quick seekbar and auto-resume controls.",
+      "description": "Adds a dedicated Z-Feed section in Settings and a toggleable Liquid Glass floating shortcut inside TikTok Lite.",
       "category": "App",
       "use": true,
       "dependencies": [
