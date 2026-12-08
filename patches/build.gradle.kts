@@ -312,8 +312,8 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "Z-Feed"
-        description = "Z-Feed by Zeyad Saber — Custom Morphe patches for TikTok & TikTok Lite with in-app floating shortcut, smooth seekbar, and auto-resume."
+        name = "Hushfeed"
+        description = "Hushfeed patches for TikTok 48.1.3 and a first few for TikTok Lite 47.8.2, built for Morphe. Fewer accidental taps, less noise, more control over the feed, inbox, comments and downloads."
         source = "https://github.com/SysAdminDoc/hushfeed"
         author = "SysAdminDoc"
         contact = "https://github.com/SysAdminDoc/hushfeed/issues"

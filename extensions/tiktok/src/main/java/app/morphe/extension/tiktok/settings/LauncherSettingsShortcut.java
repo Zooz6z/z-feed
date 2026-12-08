@@ -99,9 +99,9 @@ public final class LauncherSettingsShortcut {
         if (manager == null) return;
         Intent intent = settingsIntent(context)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        String label = "Open Z-Feed settings";
+        String label = L10n.t(context, "Open Hushfeed settings");
         ShortcutInfo.Builder shortcut = new ShortcutInfo.Builder(context, ID)
-                .setShortLabel("Z-Feed")
+                .setShortLabel("Hushfeed")
                 .setLongLabel(label)
                 // First: the launcher's menu shows four by rank, and Lite has four of its own.
                 .setRank(0)

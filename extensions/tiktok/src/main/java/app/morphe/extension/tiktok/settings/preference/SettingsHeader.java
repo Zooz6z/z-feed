@@ -39,7 +39,7 @@ public final class SettingsHeader extends Preference {
     /** The resource patch that gives TikTok Hushfeed's launcher icon. */
     static final String LAUNCHER_ICON_PATCH = "customLauncherIcon";
     /** The product name, which reads the same in every language and is not translated. */
-    private static final String NAME_TEXT = "Z-Feed";
+    private static final String NAME_TEXT = "Hushfeed";
     /** The logo, and the gap between it and the name. */
     public static final int LOGO_DP = 44;
     public static final int LOGO_GAP_DP = 12;
