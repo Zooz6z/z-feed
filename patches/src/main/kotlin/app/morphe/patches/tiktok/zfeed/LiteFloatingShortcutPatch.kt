@@ -6,7 +6,7 @@ package app.morphe.patches.tiktok.zfeed
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patches.shared.compat.AppCompatibilities
-import app.morphe.patches.tiktok.interaction.cleardisplay.findLiteClearSwitch
+import app.morphe.patches.tiktok.interaction.cleardisplay.planLiteClearSwitch
 import app.morphe.patches.tiktok.misc.extension.launcherOnCreates
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -65,7 +65,7 @@ val liteFloatingShortcutPatch = bytecodePatch(
         // Hook TikTok Lite's Clear Display setter so Z-Feed overlays (Z orb + seekbar) vanish completely
         // when Clear Display is active, leaving a 100% pure screen for screenshots.
         try {
-            val clearSite = findLiteClearSwitch { classDefByOrNull(it) }
+            val clearSite = planLiteClearSwitch { classDefByOrNull(it) }
             val clearOwner = mutableClassDefBy(clearSite.state.definingClass)
             val clearSetter = clearOwner.methods.firstOrNull { m ->
                 AccessFlags.STATIC.isSet(m.accessFlags) &&
