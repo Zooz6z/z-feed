@@ -255,6 +255,13 @@ public final class LiteFloatingShortcut {
         }
     }
 
+    public static void openQuickSheet(Context context) {
+        Activity host = (context instanceof Activity) ? (Activity) context : currentActivity.get();
+        if (host != null && !host.isFinishing() && !host.isDestroyed()) {
+            MAIN.post(() -> showLiquidGlassQuickSheet(host));
+        }
+    }
+
     private static void showLiquidGlassQuickSheet(Activity activity) {
         try {
             Dialog dialog = new Dialog(activity);
@@ -281,6 +288,10 @@ public final class LiteFloatingShortcut {
             Switch seekSwitch = makeSwitch(activity, "شريط التقدم السلس (Liquid Glass)", LiteSeekbarResume.isSeekbarEnabled(activity));
             seekSwitch.setOnCheckedChangeListener((b, checked) -> LiteSeekbarResume.setSeekbarEnabled(activity, checked));
             card.addView(seekSwitch);
+
+            Switch hideNativeSwitch = makeSwitch(activity, "إخفاء شريط التقدم الأصلي لتيك توك", LiteSeekbarResume.isHideNativeSeekbarEnabled(activity));
+            hideNativeSwitch.setOnCheckedChangeListener((b, checked) -> LiteSeekbarResume.setHideNativeSeekbarEnabled(activity, checked));
+            card.addView(hideNativeSwitch);
 
             Switch resumeSwitch = makeSwitch(activity, "استكمال الفيديو تلقائيًا بعد التمرير", LiteSeekbarResume.isResumeEnabled(activity));
             resumeSwitch.setOnCheckedChangeListener((b, checked) -> LiteSeekbarResume.setResumeEnabled(activity, checked));
