@@ -6,7 +6,6 @@ package app.morphe.extension.tiktok.zfeed;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
@@ -34,10 +33,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.settings.HushfeedSettingsActivity;
 
 /**
- * Smooth interactive seekbar overlay + automatic playback resume after scrolling for TikTok Lite.
- *
- * <p>Hooks into TikTok Lite's feed player interface (discovered structurally at patch time) and
- * {@code OnUIPlayListener} progress/playing/completed callbacks.
+ * Optical Liquid Glass interactive seekbar overlay + automatic playback resume after scrolling for TikTok Lite.
  */
 public final class LiteSeekbarResume {
     private static final String PREFS_NAME = "zfeed_lite_prefs";
@@ -53,7 +49,6 @@ public final class LiteSeekbarResume {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final AtomicBoolean INSTALLED = new AtomicBoolean(false);
 
-    /** LRU cache mapping video sourceId -> last watched position in ms. */
     private static final Map<String, Long> SAVED_POSITIONS = Collections.synchronizedMap(
             new LinkedHashMap<String, Long>(64, 0.75f, true) {
                 @Override
@@ -76,12 +71,15 @@ public final class LiteSeekbarResume {
     private static WeakReference<TextView> timePillRef = new WeakReference<>(null);
     private static WeakReference<View> overlayRootRef = new WeakReference<>(null);
     private static WeakReference<View> quickButtonsRef = new WeakReference<>(null);
+    private static WeakReference<View> barCapsuleRef = new WeakReference<>(null);
 
     private static final Runnable HIDE_PILL_TASK = () -> {
         TextView pill = timePillRef.get();
-        if (pill != null && !userDragging) pill.setVisibility(View.GONE);
+        if (pill != null && !userDragging) LiteLiquidGlass.animateDisappear(pill);
         View quick = quickButtonsRef.get();
-        if (quick != null && !userDragging) quick.setVisibility(View.GONE);
+        if (quick != null && !userDragging) LiteLiquidGlass.animateDisappear(quick);
+        View capsule = barCapsuleRef.get();
+        if (capsule != null && !userDragging) capsule.animate().alpha(0.72f).setDuration(220L).start();
     };
 
     private LiteSeekbarResume() {
@@ -92,7 +90,7 @@ public final class LiteSeekbarResume {
         // Replaced by bytecode bridge: check-cast + invoke-interface player->seek(F)V
     }
 
-    /** Called by patch whenever Lite's FeedFragment calls resume/pause/setLoop on its player. */
+    /** Called by patch whenever Lite's FeedFragment calls resume/setLoop on its player. */
     public static void capturePlayer(Object player) {
         if (player != null) {
             activePlayer = new WeakReference<>(player);
@@ -153,7 +151,6 @@ public final class LiteSeekbarResume {
                 .edit().putBoolean(KEY_RESUME, enabled).apply();
     }
 
-    /** Hooked into OnUIPlayListener.onPlaying(String sourceId). */
     public static void onPlaying(String sourceId) {
         if (sourceId == null || sourceId.isEmpty()) return;
         if (!sourceId.equals(currentVideoId)) {
@@ -162,7 +159,6 @@ public final class LiteSeekbarResume {
         }
     }
 
-    /** Hooked into OnUIPlayListener.onPlayCompleted(String sourceId). */
     public static void onCompleted(String sourceId) {
         if (sourceId == null || sourceId.isEmpty()) return;
         SAVED_POSITIONS.remove(sourceId);
@@ -171,19 +167,16 @@ public final class LiteSeekbarResume {
         }
     }
 
-    /** Hooked into OnUIPlayListener.onPlayProgressChange(String sourceId, long posMs, long durMs). */
     public static void onProgress(String sourceId, long positionMs, long durationMs) {
         if (sourceId == null || sourceId.isEmpty() || durationMs <= 0) return;
 
-        boolean videoChanged = !sourceId.equals(currentVideoId);
-        if (videoChanged) {
+        if (!sourceId.equals(currentVideoId)) {
             currentVideoId = sourceId;
             lastResumedVideoId = null;
         }
 
         currentDurationMs = durationMs;
 
-        // Auto-resume if returning to a previously watched video near its start
         Activity act = currentActivity.get();
         if (isResumeEnabled(act) && !userDragging && durationMs >= MIN_SAVE_DURATION_MS) {
             Long saved = SAVED_POSITIONS.get(sourceId);
@@ -201,7 +194,7 @@ public final class LiteSeekbarResume {
                     MAIN.post(() -> {
                         try {
                             seekPlayer(player, pct);
-                            showTransientPill("تم الاستكمال من " + formatTime(saved), 2000);
+                            showTransientPill("تم الاستكمال من " + formatTime(saved), 2100);
                             updateSeekBarUi(saved, durationMs);
                         } catch (Throwable error) {
                             Logger.printException(() -> "Lite auto-resume seek failed", error);
@@ -212,13 +205,10 @@ public final class LiteSeekbarResume {
             }
         }
 
-        if (System.currentTimeMillis() < ignoreProgressUntilMs) {
-            return;
-        }
+        if (System.currentTimeMillis() < ignoreProgressUntilMs) return;
 
         currentPositionMs = positionMs;
 
-        // Save progress for future auto-resume
         if (durationMs >= MIN_SAVE_DURATION_MS) {
             if (positionMs >= MIN_RESUME_POSITION_MS && positionMs < durationMs - END_MARGIN_MS) {
                 SAVED_POSITIONS.put(sourceId, positionMs);
@@ -248,7 +238,10 @@ public final class LiteSeekbarResume {
         bar.setProgress(progress);
     }
 
-    private static void seekByDelta(long deltaMs) {
+    private static void seekByDelta(View chip, long deltaMs) {
+        LiteLiquidGlass.animatePress(chip, true);
+        MAIN.postDelayed(() -> LiteLiquidGlass.animatePress(chip, false), 110L);
+
         Object player = activePlayer.get();
         long dur = currentDurationMs;
         if (player == null || dur <= 0) return;
@@ -256,10 +249,13 @@ public final class LiteSeekbarResume {
         float pct = clampPct((target * 100f) / dur);
         currentPositionMs = target;
         ignoreProgressUntilMs = System.currentTimeMillis() + 700L;
+        if (currentVideoId != null && dur >= MIN_SAVE_DURATION_MS) {
+            SAVED_POSITIONS.put(currentVideoId, target);
+        }
         try {
             seekPlayer(player, pct);
             updateSeekBarUi(target, dur);
-            showTransientPill(formatTime(target) + " / " + formatTime(dur), 1600);
+            showTransientPill(formatTime(target) + " / " + formatTime(dur), 1800);
         } catch (Throwable error) {
             Logger.printException(() -> "Lite quick seek failed", error);
         }
@@ -269,7 +265,7 @@ public final class LiteSeekbarResume {
         TextView pill = timePillRef.get();
         if (pill == null) return;
         pill.setText(text);
-        pill.setVisibility(View.VISIBLE);
+        LiteLiquidGlass.animateAppear(pill);
         MAIN.removeCallbacks(HIDE_PILL_TASK);
         MAIN.postDelayed(HIDE_PILL_TASK, durationMs);
     }
@@ -304,66 +300,72 @@ public final class LiteSeekbarResume {
             container.setGravity(Gravity.CENTER_HORIZONTAL);
             container.setVisibility(currentDurationMs > 0 ? View.VISIBLE : View.GONE);
 
-            // Floating time preview pill + quick -10s / +10s row
-            LinearLayout topRow = new LinearLayout(activity);
-            topRow.setOrientation(LinearLayout.HORIZONTAL);
-            topRow.setGravity(Gravity.CENTER);
-            topRow.setPadding(0, 0, 0, dp(activity, 4));
-
-            TextView back10 = makeQuickChip(activity, "-10s");
-            back10.setOnClickListener(v -> seekByDelta(-10_000L));
-
+            // Liquid Glass floating time preview pill
             TextView timePill = new TextView(activity);
             timePill.setTextColor(Color.WHITE);
-            timePill.setTypeface(Typeface.DEFAULT_BOLD);
+            timePill.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             timePill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            timePill.setPadding(dp(activity, 12), dp(activity, 5), dp(activity, 12), dp(activity, 5));
-            GradientDrawable pillBg = new GradientDrawable();
-            pillBg.setCornerRadius(dp(activity, 16));
-            pillBg.setColor(0xCC14161D);
-            pillBg.setStroke(dp(activity, 1), 0x44FFFFFF);
-            timePill.setBackground(pillBg);
+            timePill.setPadding(LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 6),
+                    LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 6));
+            timePill.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 18f, true));
+            LiteLiquidGlass.applyElevation(timePill, activity, 8f);
             timePill.setVisibility(View.GONE);
 
-            TextView fwd10 = makeQuickChip(activity, "+10s");
-            fwd10.setOnClickListener(v -> seekByDelta(10_000L));
+            LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            pillLp.bottomMargin = LiteLiquidGlass.dp(activity, 6);
+            container.addView(timePill, pillLp);
 
+            // Liquid Glass -10s / +10s quick scrub chips
             LinearLayout quickGroup = new LinearLayout(activity);
             quickGroup.setOrientation(LinearLayout.HORIZONTAL);
             quickGroup.setGravity(Gravity.CENTER);
             quickGroup.setVisibility(View.GONE);
+
+            TextView back10 = makeQuickChip(activity, "↺ -10s");
+            back10.setOnClickListener(v -> seekByDelta(v, -10_000L));
+            TextView fwd10 = makeQuickChip(activity, "+10s ↻");
+            fwd10.setOnClickListener(v -> seekByDelta(v, 10_000L));
+
             quickGroup.addView(back10);
-            LinearLayout.LayoutParams spacer = new LinearLayout.LayoutParams(dp(activity, 10), 1);
-            quickGroup.addView(new View(activity), spacer);
+            quickGroup.addView(new View(activity), new LinearLayout.LayoutParams(LiteLiquidGlass.dp(activity, 12), 1));
             quickGroup.addView(fwd10);
 
-            topRow.addView(timePill);
-            container.addView(topRow);
-            container.addView(quickGroup);
+            LinearLayout.LayoutParams quickLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            quickLp.bottomMargin = LiteLiquidGlass.dp(activity, 6);
+            container.addView(quickGroup, quickLp);
 
-            // Smooth, easy-to-grab SeekBar (generous 32dp vertical touch zone)
+            // Optical Liquid Glass SeekBar capsule
+            FrameLayout barCapsule = new FrameLayout(activity);
+            barCapsule.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 16f, false));
+            barCapsule.setAlpha(0.72f);
+            LiteLiquidGlass.applyElevation(barCapsule, activity, 6f);
+
             SeekBar seekBar = new SeekBar(activity);
             seekBar.setMax(1000);
-            seekBar.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+            seekBar.setPadding(LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 8),
+                    LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 8));
             seekBar.getProgressDrawable().setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
 
             GradientDrawable thumb = new GradientDrawable();
             thumb.setShape(GradientDrawable.OVAL);
-            thumb.setSize(dp(activity, 14), dp(activity, 14));
+            thumb.setSize(LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 14));
             thumb.setColor(Color.WHITE);
-            thumb.setStroke(dp(activity, 2), 0xAA000000);
+            thumb.setStroke(LiteLiquidGlass.dp(activity, 1.5f), 0x80FFFFFF);
             seekBar.setThumb(thumb);
-            seekBar.setThumbOffset(dp(activity, 7));
+            seekBar.setThumbOffset(LiteLiquidGlass.dp(activity, 7));
 
             seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onStartTrackingTouch(SeekBar bar) {
                     userDragging = true;
                     MAIN.removeCallbacks(HIDE_PILL_TASK);
-                    timePill.setVisibility(View.VISIBLE);
-                    quickGroup.setVisibility(View.VISIBLE);
+                    barCapsule.animate().alpha(1f).setDuration(150L).start();
                     long target = (bar.getProgress() * currentDurationMs) / 1000L;
                     timePill.setText(formatTime(target) + " / " + formatTime(currentDurationMs));
+                    LiteLiquidGlass.animateAppear(timePill);
+                    LiteLiquidGlass.animateAppear(quickGroup);
                 }
 
                 @Override
@@ -393,25 +395,30 @@ public final class LiteSeekbarResume {
                         }
                     }
                     MAIN.removeCallbacks(HIDE_PILL_TASK);
-                    MAIN.postDelayed(HIDE_PILL_TASK, 2200);
+                    MAIN.postDelayed(HIDE_PILL_TASK, 2400);
                 }
             });
 
-            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 34));
-            container.addView(seekBar, barLp);
+            barCapsule.addView(seekBar, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, LiteLiquidGlass.dp(activity, 32)));
+
+            LinearLayout.LayoutParams capsuleLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            capsuleLp.leftMargin = LiteLiquidGlass.dp(activity, 14);
+            capsuleLp.rightMargin = LiteLiquidGlass.dp(activity, 14);
+            container.addView(barCapsule, capsuleLp);
 
             FrameLayout.LayoutParams rootLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rootLp.gravity = Gravity.BOTTOM;
-            // Sits cleanly right above TikTok Lite's bottom navigation bar
-            rootLp.bottomMargin = dp(activity, 54);
+            rootLp.bottomMargin = LiteLiquidGlass.dp(activity, 56);
             root.addView(container, rootLp);
 
             overlayRootRef = new WeakReference<>(container);
             seekBarRef = new WeakReference<>(seekBar);
             timePillRef = new WeakReference<>(timePill);
             quickButtonsRef = new WeakReference<>(quickGroup);
+            barCapsuleRef = new WeakReference<>(barCapsule);
         } catch (Throwable error) {
             Logger.printException(() -> "Z-Feed Lite seekbar overlay attach failed", error);
         }
@@ -421,14 +428,12 @@ public final class LiteSeekbarResume {
         TextView tv = new TextView(activity);
         tv.setText(text);
         tv.setTextColor(Color.WHITE);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        tv.setPadding(dp(activity, 12), dp(activity, 4), dp(activity, 12), dp(activity, 4));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(activity, 12));
-        bg.setColor(0xB814161D);
-        bg.setStroke(dp(activity, 1), 0x44FFFFFF);
-        tv.setBackground(bg);
+        tv.setPadding(LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 5),
+                LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 5));
+        tv.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 14f, true));
+        LiteLiquidGlass.applyElevation(tv, activity, 6f);
         return tv;
     }
 
@@ -444,10 +449,5 @@ public final class LiteSeekbarResume {
         long mins = totalSec / 60L;
         long secs = totalSec % 60L;
         return String.format(Locale.US, "%02d:%02d", mins, secs);
-    }
-
-    private static int dp(Context context, int value) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
     }
 }

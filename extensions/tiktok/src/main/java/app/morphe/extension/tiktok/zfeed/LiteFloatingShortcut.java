@@ -4,14 +4,14 @@
 package app.morphe.extension.tiktok.zfeed;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Application;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,6 +21,8 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -34,12 +36,12 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.settings.HushfeedSettingsActivity;
 
 /**
- * In-app draggable floating shortcut button for TikTok Lite.
+ * In-app Optical Liquid Glass floating shortcut button & Quick Control Sheet for TikTok Lite.
  *
  * <ul>
  *   <li>Single tap: opens Z-Feed Settings immediately from anywhere in TikTok Lite.</li>
- *   <li>Drag: repositions vertically and snaps to the left or right edge.</li>
- *   <li>Long press: opens a quick control dialog for Lite Seekbar, Auto-Resume, and shortcut visibility.</li>
+ *   <li>Drag: repositions smoothly with spring snap to the left or right edge.</li>
+ *   <li>Long press: opens a translucent Optical Liquid Glass quick control card over the video.</li>
  * </ul>
  */
 public final class LiteFloatingShortcut {
@@ -127,8 +129,8 @@ public final class LiteFloatingShortcut {
 
             TextView badge = createBadgeView(activity);
             DisplayMetrics dm = activity.getResources().getDisplayMetrics();
-            int sizePx = dp(activity, 42);
-            int marginPx = dp(activity, 8);
+            int sizePx = LiteLiquidGlass.dp(activity, 44);
+            int marginPx = LiteLiquidGlass.dp(activity, 10);
             SharedPreferences sp = prefs(activity);
             float yFraction = sp.getFloat(KEY_Y_FRACTION, 0.24f);
             boolean onRight = sp.getBoolean(KEY_ON_RIGHT, true);
@@ -136,7 +138,8 @@ public final class LiteFloatingShortcut {
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sizePx, sizePx);
             lp.gravity = Gravity.TOP | Gravity.START;
             lp.leftMargin = onRight ? Math.max(marginPx, dm.widthPixels - sizePx - marginPx) : marginPx;
-            lp.topMargin = Math.max(dp(activity, 64), Math.min(dm.heightPixels - dp(activity, 140), (int) (dm.heightPixels * yFraction)));
+            lp.topMargin = Math.max(LiteLiquidGlass.dp(activity, 64),
+                    Math.min(dm.heightPixels - LiteLiquidGlass.dp(activity, 140), (int) (dm.heightPixels * yFraction)));
 
             attachDragAndTapHandlers(activity, badge, lp, sizePx, marginPx, dm);
             root.addView(badge, lp);
@@ -150,17 +153,12 @@ public final class LiteFloatingShortcut {
         tv.setTag(VIEW_TAG);
         tv.setText(BADGE_TEXT);
         tv.setTextColor(Color.WHITE);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         tv.setGravity(Gravity.CENTER);
-        tv.setAlpha(0.86f);
-        tv.setElevation(dp(activity, 8));
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(0xB814161D);
-        bg.setStroke(dp(activity, 1), 0x66FFFFFF);
-        tv.setBackground(bg);
+        tv.setAlpha(0.92f);
+        tv.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 22f, true));
+        LiteLiquidGlass.applyElevation(tv, activity, 10f);
         return tv;
     }
 
@@ -172,7 +170,7 @@ public final class LiteFloatingShortcut {
             int marginPx,
             DisplayMetrics dm
     ) {
-        final float touchSlop = dp(activity, 10);
+        final float touchSlop = LiteLiquidGlass.dp(activity, 10);
         final float[] downRaw = new float[2];
         final int[] startMargin = new int[2];
         final boolean[] moved = new boolean[1];
@@ -180,7 +178,8 @@ public final class LiteFloatingShortcut {
         final Runnable longPressTask = () -> {
             if (!moved[0]) {
                 longPressed[0] = true;
-                showQuickMenu(activity);
+                LiteLiquidGlass.animatePress(view, false);
+                showLiquidGlassQuickSheet(activity);
             }
         };
 
@@ -193,8 +192,8 @@ public final class LiteFloatingShortcut {
                     startMargin[1] = lp.topMargin;
                     moved[0] = false;
                     longPressed[0] = false;
-                    v.setAlpha(1.0f);
-                    MAIN.postDelayed(longPressTask, 480);
+                    LiteLiquidGlass.animatePress(v, true);
+                    MAIN.postDelayed(longPressTask, 450);
                     return true;
 
                 case MotionEvent.ACTION_MOVE:
@@ -206,7 +205,8 @@ public final class LiteFloatingShortcut {
                     }
                     if (moved[0]) {
                         lp.leftMargin = Math.max(marginPx, Math.min(dm.widthPixels - sizePx - marginPx, (int) (startMargin[0] + dx)));
-                        lp.topMargin = Math.max(dp(activity, 56), Math.min(dm.heightPixels - dp(activity, 120), (int) (startMargin[1] + dy)));
+                        lp.topMargin = Math.max(LiteLiquidGlass.dp(activity, 56),
+                                Math.min(dm.heightPixels - LiteLiquidGlass.dp(activity, 120), (int) (startMargin[1] + dy)));
                         v.setLayoutParams(lp);
                     }
                     return true;
@@ -214,11 +214,20 @@ public final class LiteFloatingShortcut {
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     MAIN.removeCallbacks(longPressTask);
-                    v.setAlpha(0.86f);
+                    LiteLiquidGlass.animatePress(v, false);
                     if (moved[0]) {
                         boolean snapRight = (lp.leftMargin + sizePx / 2) >= (dm.widthPixels / 2);
-                        lp.leftMargin = snapRight ? (dm.widthPixels - sizePx - marginPx) : marginPx;
+                        int targetX = snapRight ? (dm.widthPixels - sizePx - marginPx) : marginPx;
+                        int deltaX = targetX - lp.leftMargin;
+                        lp.leftMargin = targetX;
                         v.setLayoutParams(lp);
+                        v.setTranslationX(-deltaX);
+                        v.animate()
+                                .translationX(0f)
+                                .setDuration(260L)
+                                .setInterpolator(new OvershootInterpolator(1.1f))
+                                .start();
+
                         float yFrac = Math.max(0.08f, Math.min(0.82f, lp.topMargin / (float) Math.max(1, dm.heightPixels)));
                         prefs(activity).edit()
                                 .putBoolean(KEY_ON_RIGHT, snapRight)
@@ -246,20 +255,36 @@ public final class LiteFloatingShortcut {
         }
     }
 
-    private static void showQuickMenu(Activity activity) {
+    private static void showLiquidGlassQuickSheet(Activity activity) {
         try {
-            LinearLayout container = new LinearLayout(activity);
-            container.setOrientation(LinearLayout.VERTICAL);
-            int pad = dp(activity, 20);
-            container.setPadding(pad, dp(activity, 12), pad, dp(activity, 8));
+            Dialog dialog = new Dialog(activity);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
 
-            Switch seekSwitch = makeSwitch(activity, "شريط التقدم السلس (Seekbar)", LiteSeekbarResume.isSeekbarEnabled(activity));
+            LinearLayout card = new LinearLayout(activity);
+            card.setOrientation(LinearLayout.VERTICAL);
+            int pad = LiteLiquidGlass.dp(activity, 20);
+            card.setPadding(pad, LiteLiquidGlass.dp(activity, 18), pad, LiteLiquidGlass.dp(activity, 16));
+            card.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 24f, true));
+            LiteLiquidGlass.applyElevation(card, activity, 16f);
+
+            TextView title = new TextView(activity);
+            title.setText(BRAND_NAME + "  •  تحكم سريع");
+            title.setTextColor(Color.WHITE);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            title.setPadding(0, 0, 0, LiteLiquidGlass.dp(activity, 12));
+            card.addView(title);
+
+            Switch seekSwitch = makeSwitch(activity, "شريط التقدم السلس (Liquid Glass)", LiteSeekbarResume.isSeekbarEnabled(activity));
             seekSwitch.setOnCheckedChangeListener((b, checked) -> LiteSeekbarResume.setSeekbarEnabled(activity, checked));
-            container.addView(seekSwitch);
+            card.addView(seekSwitch);
 
-            Switch resumeSwitch = makeSwitch(activity, "استكمال الفيديو بعد التمرير (Auto-Resume)", LiteSeekbarResume.isResumeEnabled(activity));
+            Switch resumeSwitch = makeSwitch(activity, "استكمال الفيديو تلقائيًا بعد التمرير", LiteSeekbarResume.isResumeEnabled(activity));
             resumeSwitch.setOnCheckedChangeListener((b, checked) -> LiteSeekbarResume.setResumeEnabled(activity, checked));
-            container.addView(resumeSwitch);
+            card.addView(resumeSwitch);
 
             Switch shortcutSwitch = makeSwitch(activity, "إظهار الاختصار العائم", isEnabled(activity));
             shortcutSwitch.setOnCheckedChangeListener((b, checked) -> {
@@ -268,30 +293,60 @@ public final class LiteFloatingShortcut {
                     Toast.makeText(activity, "تقدر تفتح " + BRAND_NAME + " من قائمة البروفايل أو أيقونة التطبيق", Toast.LENGTH_SHORT).show();
                 }
             });
-            container.addView(shortcutSwitch);
+            card.addView(shortcutSwitch);
 
-            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(BRAND_NAME + " — تحكم سريع")
-                    .setView(container)
-                    .setPositiveButton("إعدادات " + BRAND_NAME + " الكاملة", (d, w) -> openFullSettings(activity))
-                    .setNegativeButton("إغلاق", null)
-                    .show();
+            LinearLayout actions = new LinearLayout(activity);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            actions.setGravity(Gravity.END);
+            actions.setPadding(0, LiteLiquidGlass.dp(activity, 14), 0, 0);
+
+            TextView closeBtn = makeGlassButton(activity, "إغلاق", false);
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+            TextView openBtn = makeGlassButton(activity, "إعدادات " + BRAND_NAME, true);
+            openBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                openFullSettings(activity);
+            });
+
+            actions.addView(closeBtn);
+            actions.addView(new View(activity), new LinearLayout.LayoutParams(LiteLiquidGlass.dp(activity, 10), 1));
+            actions.addView(openBtn);
+            card.addView(actions);
+
+            FrameLayout wrapper = new FrameLayout(activity);
+            int margin = LiteLiquidGlass.dp(activity, 18);
+            wrapper.setPadding(margin, margin, margin, margin);
+            wrapper.addView(card, new FrameLayout.LayoutParams(
+                    LiteLiquidGlass.dp(activity, 310), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            dialog.setContentView(wrapper);
+            dialog.show();
+            LiteLiquidGlass.animateAppear(card);
         } catch (Throwable error) {
-            Logger.printException(() -> "Could not show quick menu", error);
+            Logger.printException(() -> "Could not show Liquid Glass quick menu", error);
         }
     }
 
     private static Switch makeSwitch(Activity activity, String label, boolean checked) {
         Switch sw = new Switch(activity);
         sw.setText(label);
+        sw.setTextColor(0xF0FFFFFF);
         sw.setChecked(checked);
-        sw.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
+        sw.setPadding(0, LiteLiquidGlass.dp(activity, 10), 0, LiteLiquidGlass.dp(activity, 10));
         sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         return sw;
     }
 
-    private static int dp(Context context, int value) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
+    private static TextView makeGlassButton(Activity activity, String text, boolean primary) {
+        TextView btn = new TextView(activity);
+        btn.setText(text);
+        btn.setTextColor(Color.WHITE);
+        btn.setTypeface(primary ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        btn.setPadding(LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 8),
+                LiteLiquidGlass.dp(activity, 14), LiteLiquidGlass.dp(activity, 8));
+        btn.setBackground(LiteLiquidGlass.createGlassDrawable(activity, 14f, primary));
+        return btn;
     }
 }
