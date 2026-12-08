@@ -389,11 +389,11 @@ public final class LiteSeekbarResume {
                 if (child.isShown()) {
                     outFeedState[1] = true;
                 }
-                if (hideNative) {
+                if (hideNative && isNativeSeek) {
                     if (child.getAlpha() != 0f) child.setAlpha(0f);
                     child.setClickable(false);
                     child.setFocusable(false);
-                } else {
+                } else if (isNativeSeek) {
                     if (child.getAlpha() == 0f) child.setAlpha(1f);
                 }
             }
