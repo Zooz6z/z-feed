@@ -14577,7 +14577,7 @@
     },
     {
       "name": "Z-Feed floating shortcut",
-      "description": "Adds a dedicated Z-Feed section in Settings and a toggleable Liquid Glass floating shortcut inside TikTok Lite.",
+      "description": "Adds a dedicated Z-Feed section in Settings, a toggleable Liquid Glass floating shortcut inside TikTok Lite, and auto-hides all Z-Feed overlays during Clear Display.",
       "category": "App",
       "use": true,
       "dependencies": [
