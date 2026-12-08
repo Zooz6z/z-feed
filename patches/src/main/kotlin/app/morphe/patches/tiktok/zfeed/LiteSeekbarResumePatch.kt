@@ -43,8 +43,8 @@ private data class PlayerCaptureSite(
 @Suppress("unused")
 val liteSeekbarResumePatch = bytecodePatch(
     name = "Z-Feed Lite seekbar and auto-resume",
-    description = "Adds a smooth interactive seekbar (with -10s/+10s and time preview) and " +
-        "automatic playback resume after scrolling away and returning to a video in TikTok Lite.",
+    description = "Adds a smooth Liquid Glass seekbar (feed-only, hides native TikTok seekbar, " +
+        "live progress + -10s/+10s) and automatic resume after scrolling in TikTok Lite.",
     default = true,
 ) {
     category("Playback")
@@ -52,7 +52,6 @@ val liteSeekbarResumePatch = bytecodePatch(
     compatibleWith(AppCompatibilities.tiktokLite())
 
     execute {
-        // 1. Discover Lite's feed player interface & capture sites (resume/setLoop so we never collide with BackgroundPlay's pause hook).
         val playersCache = mutableMapOf<String, Boolean>()
         val captureSites = LITE_FEED_FRAGMENTS.flatMap { fragmentType ->
             val owner = classDefByOrNull(fragmentType) ?: return@flatMap emptyList()
@@ -88,18 +87,29 @@ val liteSeekbarResumePatch = bytecodePatch(
         val playerType = captureSites.map { it.playerType }.distinct().singleOrNull()
             ?: throw PatchException("Z-Feed Lite seekbar: multiple player interfaces found in Lite feed.")
 
-        // 2. Discover the seek(float percentage) method on the player interface:
-        //    the single (F)V method other than setSpeed(F)V (LIIILL(F)V on 47.8.2).
         val playerDef = classDefByOrNull(playerType)
             ?: throw PatchException("Z-Feed Lite seekbar: player interface $playerType not found.")
+
+        // 1. Discover seek(float percentage) method on player interface (LIIILL(F)V on 47.8.2).
         val seekMethod = playerDef.methods.filter { m ->
             m.returnType == "V" &&
                 m.parameterTypes.map(CharSequence::toString) == listOf("F") &&
                 m.name != "setSpeed"
         }.singleOrPatchException("Z-Feed Lite seekbar: seek(F)V method on $playerType")
 
-        // 3. Rewrite LiteSeekbarResume.seekPlayer(Object, float) to invoke the discovered seek method directly.
+        // 2. Discover info provider getter returning an interface with getCurrentPosition()J & getDuration()J.
+        val infoGetter = playerDef.methods.firstOrNull { m ->
+            m.parameterTypes.isEmpty() && m.returnType.startsWith("L") && run {
+                val infoDef = classDefByOrNull(m.returnType) ?: return@run false
+                val hasPos = infoDef.methods.any { it.name == "getCurrentPosition" && it.returnType == "J" && it.parameterTypes.isEmpty() }
+                val hasDur = infoDef.methods.any { it.name == "getDuration" && it.returnType == "J" && it.parameterTypes.isEmpty() }
+                hasPos && hasDur
+            }
+        }
+
         val extClass = mutableClassDefBy(EXTENSION_CLASS)
+
+        // Bridge seekPlayer(Object, float)
         val seekStub = extClass.methods.filter { it.name == "seekPlayer" }
             .singleOrPatchException("Z-Feed Lite seekbar: seekPlayer bridge stub")
         val seekBridge = seekStub.cloneMutable().apply {
@@ -115,7 +125,35 @@ val liteSeekbarResumePatch = bytecodePatch(
         extClass.methods.remove(seekStub)
         extClass.methods.add(seekBridge)
 
-        // 4. Insert player capture calls before each resume/setLoop site (in reverse index order per method).
+        // Bridge getPositionMs(Object) & getDurationMs(Object) when info provider is present
+        if (infoGetter != null) {
+            val infoType = infoGetter.returnType
+            listOf("getPositionMs" to "getCurrentPosition", "getDurationMs" to "getDuration").forEach { (stubName, targetName) ->
+                val stub = extClass.methods.firstOrNull { it.name == stubName } ?: return@forEach
+                val bridge = stub.cloneMutable().apply {
+                    addInstructions(
+                        0,
+                        """
+                            if-eqz p0, :zfeed_zero
+                            check-cast p0, $playerType
+                            invoke-interface { p0 }, $playerType->${infoGetter.name}()$infoType
+                            move-result-object v0
+                            if-eqz v0, :zfeed_zero
+                            invoke-interface { v0 }, $infoType->$targetName()J
+                            move-result-wide v0
+                            return-wide v0
+                            :zfeed_zero
+                            const-wide/16 v0, 0x0
+                            return-wide v0
+                        """,
+                    )
+                }
+                extClass.methods.remove(stub)
+                extClass.methods.add(bridge)
+            }
+        }
+
+        // 3. Insert player capture calls before each resume/setLoop site.
         captureSites.groupBy { it.owner to it.method }.forEach { (key, sites) ->
             val targetMethod = mutableClassDefBy(key.first).findMutableMethodOf(key.second)
             sites.sortedByDescending { it.index }.forEach { site ->
@@ -127,7 +165,7 @@ val liteSeekbarResumePatch = bytecodePatch(
             }
         }
 
-        // 5. Hook all OnUIPlayListener implementations for progress, playing, and completion events.
+        // 4. Hook OnUIPlayListener implementations for progress, playing, pause/stop, and completion.
         val listenerTypes = mutableListOf<String>()
         classDefForEach { classDef ->
             if (ON_UI_PLAY_LISTENER in classDef.interfaces) {
@@ -137,6 +175,7 @@ val liteSeekbarResumePatch = bytecodePatch(
 
         var progressHooks = 0
         var playingHooks = 0
+        var pauseHooks = 0
         var completedHooks = 0
 
         listenerTypes.forEach { type ->
@@ -165,6 +204,16 @@ val liteSeekbarResumePatch = bytecodePatch(
                         )
                         playingHooks++
                     }
+                    (method.name == "onPausePlay" || method.name == "onPlayPause" || method.name == "onStopPlay") &&
+                        method.returnType == "V" &&
+                        params == listOf("Ljava/lang/String;") -> {
+                        method.addInstruction(
+                            0,
+                            "invoke-static/range { p1 .. p1 }, " +
+                                "$EXTENSION_CLASS->onPausedOrStopped(Ljava/lang/String;)V",
+                        )
+                        pauseHooks++
+                    }
                     method.name == "onPlayCompleted" &&
                         method.returnType == "V" &&
                         params == listOf("Ljava/lang/String;") -> {
@@ -179,7 +228,7 @@ val liteSeekbarResumePatch = bytecodePatch(
             }
         }
 
-        // 6. Install the smooth seekbar overlay from Lite's launcher / home MainActivity.onCreate.
+        // 5. Install the overlay from Lite's MainActivity.onCreate.
         launcherOnCreates(AppCompatibilities.TIKTOK_LITE_PACKAGE).forEach { onCreate ->
             onCreate.addInstruction(
                 0,
@@ -188,8 +237,9 @@ val liteSeekbarResumePatch = bytecodePatch(
         }
 
         println(
-            "[Z-Feed] TikTok Lite seekbar & auto-resume hooked: player=$playerType seek=${seekMethod.name}(F)V, " +
-                "captures=${captureSites.size}, progress=$progressHooks, playing=$playingHooks, completed=$completedHooks.",
+            "[Z-Feed] TikTok Lite seekbar & auto-resume hooked: player=$playerType seek=${seekMethod.name}(F)V " +
+                "info=${infoGetter?.name ?: "none"}, captures=${captureSites.size}, " +
+                "progress=$progressHooks, playing=$playingHooks, pause=$pauseHooks, completed=$completedHooks.",
         )
     }
 }
