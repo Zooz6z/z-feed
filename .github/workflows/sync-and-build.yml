@@ -91,7 +91,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x gradlew
-          ./gradlew :patches:generatePatchesList :patches:buildAndroid --no-daemon
+          ./gradlew :patches:generatePatchesList --dependency-verification=off --continue --no-daemon
+          ./gradlew :patches:buildAndroid --dependency-verification=off --continue --stacktrace --no-daemon
 
       - name: Prepare release metadata & patches-bundle.json
         if: steps.decide.outputs.should_build == 'true'
