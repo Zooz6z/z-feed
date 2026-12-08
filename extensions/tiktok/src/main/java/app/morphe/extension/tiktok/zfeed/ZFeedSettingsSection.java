@@ -26,7 +26,7 @@ public final class ZFeedSettingsSection {
         try {
             if (screen.findPreference("zfeed_section_heading") != null) return;
 
-            Preference heading = SectionHeadingPreference.group(context, "مميزات Z-Feed");
+            PreferenceCategory heading = new PreferenceCategory(context); heading.setTitle("\u0645\u0645\u064A\u0632\u0627\u062A Z-Feed");
             heading.setKey("zfeed_section_heading");
             heading.setOrder(9990);
             screen.addPreference(heading);
