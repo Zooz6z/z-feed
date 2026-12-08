@@ -42,7 +42,6 @@ jobs:
           git remote add upstream https://github.com/SysAdminDoc/hushfeed.git || git remote set-url upstream https://github.com/SysAdminDoc/hushfeed.git
           git fetch upstream main
 
-          BEFORE=$(git rev-parse HEAD)
           UPSTREAM_HEAD=$(git rev-parse upstream/main)
 
           if git merge-base --is-ancestor "$UPSTREAM_HEAD" HEAD; then
@@ -50,12 +49,11 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "New upstream commits found! Merging cleanly..."
-            # Prefer upstream changes on upstream-owned files while preserving our custom files
-            git merge --no-edit -X theirs upstream/main || {
+            git merge --allow-unrelated-histories --no-edit -X theirs upstream/main || {
               echo "Resolving any remaining conflicts in favor of upstream..."
               git checkout --theirs .
               git add -A
-              git commit -m "chore: sync upstream SysAdminDoc/hushfeed"
+              git diff --cached --quiet || git commit -m "chore: sync upstream SysAdminDoc/hushfeed"
             }
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -144,11 +142,9 @@ jobs:
           files: |
             ${{ steps.meta.outputs.mpp_file }}
 
-      - name: Commit updated patches-bundle.json and branding back to main
+      - name: Commit updated patches-bundle.json and sync back to main
         if: steps.decide.outputs.should_build == 'true'
         run: |
           git add patches-bundle.json patches-list.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(release): publish ${{ steps.meta.outputs.tag }}"
-            git push origin HEAD:main
-          fi
+          git diff --cached --quiet || git commit -m "chore(release): publish ${{ steps.meta.outputs.tag }}"
+          git push origin HEAD:main
