@@ -51,7 +51,7 @@ val liteFloatingShortcutPatch = bytecodePatch(
                 )
         }
         if (createMasterMenu != null) {
-            createMasterMenu.findInstructionIndicesReversedOrThrow { it.opcode == Opcode.RETURN_VOID }.forEach { index ->
+            createMasterMenu.findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN_VOID }.forEach { index ->
                 createMasterMenu.addInstructionsAtControlFlowLabel(
                     index,
                     "invoke-static/range { p1 .. p2 }, $SETTINGS_SECTION_CLASS->addTo(Landroid/content/Context;Landroid/preference/PreferenceScreen;)V",

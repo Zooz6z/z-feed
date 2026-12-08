@@ -9,7 +9,7 @@ import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
+import android.preference.PreferenceCategory;
 
 /**
  * Adds a dedicated "مميزات Z-Feed" section right at the top of the Settings screen so all
