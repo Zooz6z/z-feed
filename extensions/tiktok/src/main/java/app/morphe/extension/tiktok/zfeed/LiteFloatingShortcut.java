@@ -57,6 +57,18 @@ public final class LiteFloatingShortcut {
     private static final AtomicBoolean INSTALLED = new AtomicBoolean(false);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static WeakReference<Activity> currentActivity = new WeakReference<>(null);
+    private static volatile boolean clearModeActive;
+
+    /** Called by patch whenever TikTok Lite enters or exits Clear Display. */
+    public static void onClearModeState(Object state) {
+        boolean open = state != null && "OPEN".equalsIgnoreCase(String.valueOf(state));
+        clearModeActive = open;
+        LiteSeekbarResume.setClearModeActive(open);
+        Activity a = currentActivity.get();
+        if (a != null && !a.isFinishing()) {
+            MAIN.post(() -> attachOrUpdate(a));
+        }
+    }
 
     private LiteFloatingShortcut() {
     }
@@ -118,7 +130,7 @@ public final class LiteFloatingShortcut {
             ViewGroup root = (ViewGroup) decor;
             View existing = root.findViewWithTag(VIEW_TAG);
 
-            if (!shouldShowOn(activity) || !isEnabled(activity)) {
+            if (!shouldShowOn(activity) || !isEnabled(activity) || clearModeActive) {
                 if (existing != null) root.removeView(existing);
                 return;
             }

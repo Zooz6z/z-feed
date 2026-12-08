@@ -3,16 +3,19 @@
  */
 package app.morphe.patches.tiktok.zfeed
 
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.cleardisplay.findLiteClearSwitch
 import app.morphe.patches.tiktok.misc.extension.launcherOnCreates
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstruction
-import app.morphe.util.addInstructionsAtControlFlowLabel
-import app.morphe.util.findInstructionIndicesReversedOrThrow
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val EXTENSION_CLASS =
     "Lapp/morphe/extension/tiktok/zfeed/LiteFloatingShortcut;"
@@ -24,8 +27,8 @@ private const val PREFERENCE_FRAGMENT_CLASS =
 @Suppress("unused")
 val liteFloatingShortcutPatch = bytecodePatch(
     name = "Z-Feed floating shortcut",
-    description = "Adds a dedicated Z-Feed section in Settings and a toggleable Liquid Glass " +
-        "floating shortcut inside TikTok Lite.",
+    description = "Adds a dedicated Z-Feed section in Settings, a toggleable Liquid Glass " +
+        "floating shortcut inside TikTok Lite, and auto-hides all Z-Feed overlays during Clear Display.",
     default = true,
 ) {
     category("App")
@@ -40,7 +43,8 @@ val liteFloatingShortcutPatch = bytecodePatch(
             )
         }
 
-        // Inject dedicated "مميزات Z-Feed" section at the top of TikTokPreferenceFragment.createMasterMenu
+        // Inject dedicated "مميزات Z-Feed" section at index 0 of createMasterMenu(Context, PreferenceScreen).
+        // Index 0 guarantees p1 is Context and p2 is PreferenceScreen (never reused by D8/R8).
         val fragmentClass = mutableClassDefBy(PREFERENCE_FRAGMENT_CLASS)
         val createMasterMenu = fragmentClass.methods.firstOrNull { m ->
             m.name == "createMasterMenu" &&
@@ -51,15 +55,36 @@ val liteFloatingShortcutPatch = bytecodePatch(
                 )
         }
         if (createMasterMenu != null) {
-            createMasterMenu.findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN_VOID }.forEach { index ->
-                createMasterMenu.addInstructionsAtControlFlowLabel(
-                    index,
-                    "invoke-static/range { p1 .. p2 }, $SETTINGS_SECTION_CLASS->addTo(Landroid/content/Context;Landroid/preference/PreferenceScreen;)V",
-                )
-            }
-            println("[Z-Feed] Added dedicated Z-Feed section to Settings screen.")
+            createMasterMenu.addInstruction(
+                0,
+                "invoke-static/range { p1 .. p2 }, $SETTINGS_SECTION_CLASS->addTo(Landroid/content/Context;Landroid/preference/PreferenceScreen;)V",
+            )
+            println("[Z-Feed] Added dedicated Z-Feed section at start of createMasterMenu.")
         }
 
-        println("[Z-Feed] Hooked TikTok Lite launcher activities for floating shortcut.")
+        // Hook TikTok Lite's Clear Display setter so Z-Feed overlays (Z orb + seekbar) vanish completely
+        // when Clear Display is active, leaving a 100% pure screen for screenshots.
+        try {
+            val clearSite = findLiteClearSwitch { classDefByOrNull(it) }
+            val clearOwner = mutableClassDefBy(clearSite.state.definingClass)
+            val clearSetter = clearOwner.methods.firstOrNull { m ->
+                AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "V" &&
+                    m.parameterTypes.size == 4 &&
+                    m.parameterTypes[0].toString() == clearSite.stateType &&
+                    m.implementation?.instructions?.any {
+                        it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()?.string == "clear_mode"
+                    } == true
+            }
+            if (clearSetter != null) {
+                clearSetter.addInstruction(
+                    0,
+                    "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->onClearModeState(Ljava/lang/Object;)V",
+                )
+                println("[Z-Feed] Hooked TikTok Lite Clear Display setter for pure-screen mode.")
+            }
+        } catch (error: Throwable) {
+            println("[Z-Feed] Clear Display hook skipped: ${error.message}")
+        }
     }
 }

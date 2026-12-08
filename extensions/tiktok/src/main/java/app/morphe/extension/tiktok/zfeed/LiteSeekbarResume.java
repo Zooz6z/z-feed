@@ -15,8 +15,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
@@ -36,9 +38,9 @@ import app.morphe.extension.tiktok.settings.HushfeedSettingsActivity;
  * Optical Liquid Glass interactive seekbar overlay + automatic playback resume after scrolling for TikTok Lite.
  *
  * <ul>
- *   <li>Only visible when the video feed is actually active (auto-hides on Profile, Inbox, Search, Settings, etc.).</li>
- *   <li>Hides TikTok Lite's native VideoSeekBarMaskView / SeekBar underneath so there is never a duplicate bar.</li>
- *   <li>Polls live player position & duration directly from Lite's player info provider for smooth real-time tracking.</li>
+ *   <li>Only visible on the video feed; hides completely in Clear Display for pure screenshots.</li>
+ *   <li>Swipe down on the seekbar to hide it smoothly; swipe up from the bottom edge to bring it back.</li>
+ *   <li>Hides TikTok Lite's native SeekBar leaf underneath without touching VideoSeekBarMaskView.</li>
  * </ul>
  */
 public final class LiteSeekbarResume {
@@ -47,6 +49,7 @@ public final class LiteSeekbarResume {
     private static final String KEY_HIDE_NATIVE = "lite_hide_native_seekbar";
     private static final String KEY_RESUME = "lite_resume_enabled";
     private static final String OVERLAY_TAG = "zfeed_lite_seekbar_overlay";
+    private static final String PULL_ZONE_TAG = "zfeed_lite_seekbar_pull_zone";
 
     private static final int MAX_SAVED_VIDEOS = 250;
     private static final long MIN_SAVE_DURATION_MS = 5_000L;
@@ -56,6 +59,7 @@ public final class LiteSeekbarResume {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final AtomicBoolean INSTALLED = new AtomicBoolean(false);
+    private static final OvershootInterpolator SPRING = new OvershootInterpolator(1.15f);
 
     private static final Map<String, Long> SAVED_POSITIONS = Collections.synchronizedMap(
             new LinkedHashMap<String, Long>(64, 0.75f, true) {
@@ -75,11 +79,14 @@ public final class LiteSeekbarResume {
     private static volatile long ignoreProgressUntilMs;
     private static volatile long lastPlaybackActiveMs;
     private static volatile boolean playbackPausedOrStopped;
+    private static volatile boolean clearModeActive;
+    private static volatile boolean collapsedByUser;
     private static volatile boolean userDragging;
 
     private static WeakReference<SeekBar> seekBarRef = new WeakReference<>(null);
     private static WeakReference<TextView> timePillRef = new WeakReference<>(null);
     private static WeakReference<View> overlayRootRef = new WeakReference<>(null);
+    private static WeakReference<View> pullZoneRef = new WeakReference<>(null);
     private static WeakReference<View> quickButtonsRef = new WeakReference<>(null);
     private static WeakReference<View> barCapsuleRef = new WeakReference<>(null);
 
@@ -92,7 +99,6 @@ public final class LiteSeekbarResume {
         if (capsule != null && !userDragging) capsule.animate().alpha(0.72f).setDuration(220L).start();
     };
 
-    /** Periodic UI sync: keeps seekbar live, hides native seekbar, and hides overlay outside the video feed. */
     private static final Runnable SYNC_TICK = new Runnable() {
         @Override
         public void run() {
@@ -127,14 +133,18 @@ public final class LiteSeekbarResume {
         return fallback < 0L ? 0L : fallback;
     }
 
-    /** Called by patch whenever Lite's FeedFragment calls resume/setLoop on its player. */
     public static void capturePlayer(Object player) {
         if (player != null) {
             activePlayer = new WeakReference<>(player);
         }
     }
 
-    /** Called from TikTok Lite's MainActivity.onCreate. */
+    /** Called by LiteFloatingShortcut when TikTok Lite enters or exits Clear Display. */
+    public static void setClearModeActive(boolean active) {
+        clearModeActive = active;
+        MAIN.post(LiteSeekbarResume::syncUiState);
+    }
+
     public static void install(Activity activity) {
         if (activity == null) return;
         currentActivity = new WeakReference<>(activity);
@@ -183,6 +193,7 @@ public final class LiteSeekbarResume {
         context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_SEEKBAR, enabled).apply();
+        if (enabled) collapsedByUser = false;
         Activity a = currentActivity.get();
         if (a != null) MAIN.post(() -> {
             attachOverlay(a);
@@ -271,7 +282,9 @@ public final class LiteSeekbarResume {
                     MAIN.post(() -> {
                         try {
                             seekPlayer(player, pct);
-                            showTransientPill("تم الاستكمال من " + formatTime(saved), 2100);
+                            if (!clearModeActive && !collapsedByUser) {
+                                showTransientPill("تم الاستكمال من " + formatTime(saved), 2100);
+                            }
                             updateSeekBarProgress(saved, durationMs);
                         } catch (Throwable error) {
                             Logger.printException(() -> "Lite auto-resume seek failed", error);
@@ -298,16 +311,51 @@ public final class LiteSeekbarResume {
         }
     }
 
-    /**
-     * Core visibility & live sync routine:
-     * 1) Inspects DecorView for TikTok Lite's native VideoSeekBarMaskView / SeekBar.
-     * 2) Hides native seekbar when enabled (alpha 0 + non-clickable so it never interferes or duplicates).
-     * 3) Shows Z-Feed Liquid Glass Seekbar ONLY when the feed is actually visible on screen.
-     * 4) Polls live player position & duration directly so the bar always tracks smoothly.
-     */
+    private static void collapseSeekbar(Activity activity) {
+        collapsedByUser = true;
+        userDragging = false;
+        View overlay = overlayRootRef.get();
+        View pullZone = pullZoneRef.get();
+        if (overlay != null && overlay.getVisibility() == View.VISIBLE) {
+            overlay.animate()
+                    .translationY(LiteLiquidGlass.dp(activity, 70))
+                    .alpha(0f)
+                    .setDuration(200L)
+                    .withEndAction(() -> {
+                        overlay.setVisibility(View.GONE);
+                        overlay.setTranslationY(0f);
+                        overlay.setAlpha(1f);
+                    })
+                    .start();
+        }
+        if (pullZone != null && !clearModeActive) {
+            pullZone.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private static void expandSeekbar(Activity activity) {
+        collapsedByUser = false;
+        View overlay = overlayRootRef.get();
+        View pullZone = pullZoneRef.get();
+        if (pullZone != null) pullZone.setVisibility(View.GONE);
+        if (overlay != null && !clearModeActive && currentDurationMs > 0) {
+            overlay.setVisibility(View.VISIBLE);
+            overlay.setTranslationY(LiteLiquidGlass.dp(activity, 48));
+            overlay.setAlpha(0f);
+            overlay.animate()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(260L)
+                    .setInterpolator(SPRING)
+                    .start();
+            updateSeekBarProgress(currentPositionMs, currentDurationMs);
+        }
+    }
+
     private static void syncUiState() {
         Activity act = currentActivity.get();
         View overlay = overlayRootRef.get();
+        View pullZone = pullZoneRef.get();
         if (act == null || act.isFinishing() || act.isDestroyed()) return;
 
         View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
@@ -316,13 +364,15 @@ public final class LiteSeekbarResume {
         boolean seekEnabled = isSeekbarEnabled(act);
         boolean hideNative = seekEnabled && isHideNativeSeekbarEnabled(act);
 
-        // Scan DecorView for native TikTok Lite seekbar and feed visibility
-        boolean[] feedVisibleResult = new boolean[]{false, false}; // [foundNative, isShown]
+        boolean[] feedVisibleResult = new boolean[]{false, false};
         scanNativeSeekbars((ViewGroup) decor, hideNative, feedVisibleResult);
 
         if (overlay == null) return;
-        if (!seekEnabled || !shouldShowOn(act)) {
+
+        // Pure screenshot mode in Clear Display: hide everything completely
+        if (clearModeActive || !seekEnabled || !shouldShowOn(act)) {
             overlay.setVisibility(View.GONE);
+            if (pullZone != null) pullZone.setVisibility(View.GONE);
             return;
         }
 
@@ -330,12 +380,8 @@ public final class LiteSeekbarResume {
         boolean nativeShown = feedVisibleResult[1];
         long now = System.currentTimeMillis();
         boolean recentlyActive = !playbackPausedOrStopped && (now - lastPlaybackActiveMs < 1_800L);
-
-        // If we found Lite's native seekbar mask, trust its exact screen visibility;
-        // otherwise fall back to active playback state.
         boolean onVideoFeed = foundNative ? nativeShown : recentlyActive;
 
-        // Also poll live position/duration directly from Lite's player when on feed
         if (onVideoFeed && !userDragging && now >= ignoreProgressUntilMs) {
             Object player = activePlayer.get();
             if (player != null) {
@@ -359,26 +405,31 @@ public final class LiteSeekbarResume {
         }
 
         if (onVideoFeed && currentDurationMs > 0) {
-            if (overlay.getVisibility() != View.VISIBLE) {
-                overlay.setVisibility(View.VISIBLE);
-            }
-            if (!userDragging) {
-                updateSeekBarProgress(currentPositionMs, currentDurationMs);
+            if (collapsedByUser) {
+                overlay.setVisibility(View.GONE);
+                if (pullZone != null) pullZone.setVisibility(View.VISIBLE);
+            } else {
+                if (pullZone != null) pullZone.setVisibility(View.GONE);
+                if (overlay.getVisibility() != View.VISIBLE) {
+                    overlay.setVisibility(View.VISIBLE);
+                }
+                if (!userDragging) {
+                    updateSeekBarProgress(currentPositionMs, currentDurationMs);
+                }
             }
         } else if (!userDragging) {
             overlay.setVisibility(View.GONE);
+            if (pullZone != null) pullZone.setVisibility(View.GONE);
         }
     }
 
-    /**
-     * Walks the view tree (skipping our own overlay) to locate TikTok Lite's native VideoSeekBarMaskView
-     * and native SeekBar. Sets alpha=0f to hide it cleanly without breaking parent visibility checks.
-     */
     private static void scanNativeSeekbars(ViewGroup group, boolean hideNative, boolean[] outFeedState) {
         int count = group.getChildCount();
         for (int i = 0; i < count; i++) {
             View child = group.getChildAt(i);
-            if (child == null || OVERLAY_TAG.equals(child.getTag())) continue;
+            if (child == null || OVERLAY_TAG.equals(child.getTag()) || PULL_ZONE_TAG.equals(child.getTag())) {
+                continue;
+            }
 
             String clsName = child.getClass().getName();
             boolean isNativeMask = clsName.contains("VideoSeekBarMaskView") || clsName.contains("SeekBarMask");
@@ -463,16 +514,46 @@ public final class LiteSeekbarResume {
             if (!(decor instanceof ViewGroup)) return;
             ViewGroup root = (ViewGroup) decor;
             View existing = root.findViewWithTag(OVERLAY_TAG);
+            View existingPull = root.findViewWithTag(PULL_ZONE_TAG);
 
             if (!shouldShowOn(activity) || !isSeekbarEnabled(activity)) {
                 if (existing != null) root.removeView(existing);
+                if (existingPull != null) root.removeView(existingPull);
                 return;
             }
             if (existing != null) {
                 existing.bringToFront();
+                if (existingPull != null) existingPull.bringToFront();
                 return;
             }
 
+            // 1. Invisible bottom swipe-up pull zone (active ONLY when seekbar is swiped down / hidden)
+            View pullZone = new View(activity);
+            pullZone.setTag(PULL_ZONE_TAG);
+            pullZone.setBackgroundColor(Color.TRANSPARENT);
+            pullZone.setVisibility(View.GONE);
+            final float swipeThreshold = LiteLiquidGlass.dp(activity, 22);
+            final float[] pullDownY = new float[1];
+            pullZone.setOnTouchListener((v, event) -> {
+                if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    pullDownY[0] = event.getRawY();
+                    return true;
+                } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE || event.getActionMasked() == MotionEvent.ACTION_UP) {
+                    float dy = pullDownY[0] - event.getRawY();
+                    if (dy > swipeThreshold) {
+                        expandSeekbar(activity);
+                        return true;
+                    }
+                }
+                return false;
+            });
+            FrameLayout.LayoutParams pullLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, LiteLiquidGlass.dp(activity, 28));
+            pullLp.gravity = Gravity.BOTTOM;
+            pullLp.bottomMargin = LiteLiquidGlass.dp(activity, 54);
+            root.addView(pullZone, pullLp);
+
+            // 2. Main Liquid Glass Seekbar overlay container
             LinearLayout container = new LinearLayout(activity);
             container.setTag(OVERLAY_TAG);
             container.setOrientation(LinearLayout.VERTICAL);
@@ -532,9 +613,37 @@ public final class LiteSeekbarResume {
             seekBar.setThumb(thumb);
             seekBar.setThumbOffset(LiteLiquidGlass.dp(activity, 7));
 
+            // Detect downward swipe on the SeekBar to smoothly hide it
+            final float[] downXY = new float[2];
+            final boolean[] swipedDown = new boolean[1];
+            seekBar.setOnTouchListener((v, event) -> {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downXY[0] = event.getRawX();
+                        downXY[1] = event.getRawY();
+                        swipedDown[0] = false;
+                        return false;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = Math.abs(event.getRawX() - downXY[0]);
+                        float dy = event.getRawY() - downXY[1];
+                        if (dy > swipeThreshold && dy > dx * 1.25f) {
+                            swipedDown[0] = true;
+                            collapseSeekbar(activity);
+                            return true;
+                        }
+                        return false;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        return swipedDown[0];
+                    default:
+                        return false;
+                }
+            });
+
             seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onStartTrackingTouch(SeekBar bar) {
+                    if (swipedDown[0]) return;
                     userDragging = true;
                     MAIN.removeCallbacks(HIDE_PILL_TASK);
                     barCapsule.animate().alpha(1f).setDuration(150L).start();
@@ -546,7 +655,7 @@ public final class LiteSeekbarResume {
 
                 @Override
                 public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                    if (!fromUser || currentDurationMs <= 0) return;
+                    if (!fromUser || swipedDown[0] || currentDurationMs <= 0) return;
                     long target = (progress * currentDurationMs) / 1000L;
                     timePill.setText(formatTime(target) + " / " + formatTime(currentDurationMs));
                 }
@@ -554,6 +663,7 @@ public final class LiteSeekbarResume {
                 @Override
                 public void onStopTrackingTouch(SeekBar bar) {
                     userDragging = false;
+                    if (swipedDown[0]) return;
                     Object player = activePlayer.get();
                     long dur = currentDurationMs;
                     if (player != null && dur > 0) {
@@ -591,6 +701,7 @@ public final class LiteSeekbarResume {
             root.addView(container, rootLp);
 
             overlayRootRef = new WeakReference<>(container);
+            pullZoneRef = new WeakReference<>(pullZone);
             seekBarRef = new WeakReference<>(seekBar);
             timePillRef = new WeakReference<>(timePill);
             quickButtonsRef = new WeakReference<>(quickGroup);
