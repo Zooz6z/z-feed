@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-09T09:40:45",
+  "created_at": "2026-12-11T05:20:45",
   "description": "Z-Feed v0.87.0 (synced with SysAdminDoc/hushfeed).\n\nZ-Feed by Zeyad Saber \u2014 Custom Morphe patches for TikTok & TikTok Lite with in-app floating shortcut, smooth seekbar, and auto-resume.",
-  "download_url": "https://github.com/Zooz6z/z-feed/releases/download/v0.87.0-zfeed-fb68d356e/patches-0.87.0.mpp",
+  "download_url": "https://github.com/Zooz6z/z-feed/releases/download/v0.87.0-zfeed-0c98fc8b8/patches-0.87.0.mpp",
   "signature_download_url": "",
   "version": "0.87.0"
 }
