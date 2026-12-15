@@ -52,7 +52,7 @@ final class FakeTikTok {
                 @Query("count") int count, @Query("scene") int scene, @Query("creator_id") String creator);
 
         /**
-         * The profile's Reposts tab's own list request, in 48.2.1's shape: the same path with the
+         * The profile's Reposts tab's own list request, in 48.2.3's shape: the same path with the
          * tab's scene, carrier types and experiment flags, and two parameters without a name.
          */
         @Get("tiktok/v1/upvote/item/list")
@@ -373,7 +373,7 @@ final class FakeTikTok {
         }
     }
 
-    /** The upvote_scene 48.2.1's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
+    /** The upvote_scene 48.2.3's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
     static final int OWN_REPOSTS_TAB = 201;
 
     /** The reposts list body. */
@@ -478,6 +478,11 @@ final class FakeTikTok {
          * one not here lists 1763000000.
          */
         final Map<String, Long> made = new java.util.concurrent.ConcurrentHashMap<>();
+        /**
+         * Comments with no text, by id: "sticker" or "audio" lists that flag the way 48.2.3's history
+         * does, anything else (a photo) neither.
+         */
+        final Map<String, String> media = new java.util.concurrent.ConcurrentHashMap<>();
         /** When another account reposted each listed video, which is never yours to go by. */
         volatile long othersRepostTime = 1_749_200_000L;
         /**
@@ -488,7 +493,7 @@ final class FakeTikTok {
 
         /** What TikTok's network layer fails a dropped request with. */
         static RuntimeException dropped() {
-            return new IllegalStateException("X.0K8u: Drop background requests when went background for 1 minutes");
+            return new IllegalStateException("X.0HlY: Drop background requests when went background for 1 minutes");
         }
 
         /**
@@ -565,7 +570,11 @@ final class FakeTikTok {
             for (String cid : page(comments, offset, count)) {
                 if (list.length() > 0) list.append(',');
                 long time = made.getOrDefault(cid, 1_763_000_000L);
-                list.append("{\"cid\":\"").append(cid).append("\",\"text\":\"said ").append(cid).append('"')
+                String kind = media.get(cid);
+                list.append("{\"cid\":\"").append(cid).append("\",\"text\":\"")
+                        .append(kind == null ? "said " + cid : "").append('"')
+                        .append(kind == null ? "" : ",\"has_sticker\":" + "sticker".equals(kind)
+                                + ",\"has_audio\":" + ("audio".equals(kind) ? 1 : 0))
                         .append(time > 0 ? ",\"create_time\":" + time : "").append('}');
             }
             return "{\"status_code\":0,\"comment_list\":[" + list + "],"
