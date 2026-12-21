@@ -5782,6 +5782,42 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "for_you_tab_name",
+          "title": "Default: for you tab name",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "following_tab_name",
+          "title": "Default: following tab name",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "hide_feed_tab_underline",
+          "title": "Default: hide feed tab underline",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "black_feed_names",
+          "title": "Default: black feed names",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -6252,6 +6288,55 @@
         {
           "key": "freeze_remote_config",
           "title": "Default: freeze remote config",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Gallery video preview",
+      "description": "Preview a gallery video on your screen in the camera or before going LIVE. It stays off the recording and the broadcast. Starts off.",
+      "category": "Interface",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.3.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.3.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024803020,
+                "ARMEABI_V7A": 2024803020,
+                "X86": 2024803020,
+                "X86_64": 2024803020
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "gallery_video_preview",
+          "title": "Default: gallery video preview",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7730,6 +7815,15 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "story_highlights",
+          "title": "Default: story highlights",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -8861,6 +8955,69 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "hide_following_story_count",
+          "title": "Default: hide following story count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_video_progress_bar",
+          "title": "Default: hide video progress bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_status_bar_in_clear_display",
+          "title": "Default: hide status bar in clear display",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "black_live_button",
+          "title": "Default: black live button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "feed_button_color",
+          "title": "Default: feed button color",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "default",
+          "values": null
+        },
+        {
+          "key": "fade_top_tabs_opacity",
+          "title": "Default: fade top tabs opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
+          "values": null
+        },
+        {
+          "key": "fade_bottom_bar_opacity",
+          "title": "Default: fade bottom bar opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
+          "values": null
         }
       ]
     },
@@ -9532,6 +9689,15 @@
         {
           "key": "full_screen_black_menu",
           "title": "Default: full screen black menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_in_hold_menu",
+          "title": "Default: full screen in hold menu",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -13919,6 +14085,15 @@
           "type": "kotlin.String",
           "default": "",
           "values": null
+        },
+        {
+          "key": "hide_my_profile_photo",
+          "title": "Default: hide my profile photo",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -14959,6 +15134,33 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "auto_captions_silent",
+          "title": "Default: auto captions silent",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_captions_low_volume",
+          "title": "Default: auto captions low volume",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_captions_volume_percent",
+          "title": "Default: auto captions volume percent",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 10,
           "values": null
         }
       ]
