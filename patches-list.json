@@ -1465,6 +1465,15 @@
           "values": null
         },
         {
+          "key": "auto_advance_hide_indicator",
+          "title": "Default: auto advance hide indicator",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "auto_scroll_in_menu",
           "title": "Default: auto scroll in menu",
           "description": null,
