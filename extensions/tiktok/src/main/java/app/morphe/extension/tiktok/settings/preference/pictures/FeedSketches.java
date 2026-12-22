@@ -299,6 +299,21 @@ final class FeedSketches {
         hides(p, on, SEARCH_BAR);
     }
 
+    /** The search bar on its band, then its words alone over the video. */
+    static void seeThroughSearchBar(Phone p, boolean on) {
+        feed(p, USUAL | SEARCH_BAR, on ? 0 : SEARCH_BAR);
+        if (!on) return;
+        p.video(TABS - 8, TABS);
+        p.magnifier(6, TABS - 4, 0.8f, p.accent);
+        p.text(11, TABS - 4, 26, p.accent);
+    }
+
+    /** The line growing from the middle of the video's bottom edge, then none. */
+    static void hideLoadingLine(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (!on) p.rect(WIDTH / 2f - 24, TABS - 1.4f, WIDTH / 2f + 24, TABS, 0, p.accent);
+    }
+
     static void hidePlaylistBar(Phone p, boolean on) {
         hides(p, on, PLAYLIST);
     }
@@ -488,6 +503,45 @@ final class FeedSketches {
         p.navigationBar();
     }
 
+    /** A landscape video in the middle of its black bars, then lower than where it was. */
+    static void shiftWideVideos(Phone p, boolean on) {
+        wideVideo(p, on ? 65 : 57);
+        if (on) p.outline(0, 57, WIDTH, 87, 0, 1, p.accent);
+    }
+
+    /** The same video over black bars, then over a dim copy of itself. */
+    static void wideVideoBackdrop(Phone p, boolean on) {
+        wideVideo(p, 57);
+        if (on) {
+            p.tint(0, 57);
+            p.tint(87, TABS);
+        }
+    }
+
+    private static void wideVideo(Phone p, float top) {
+        p.rect(0, 0, WIDTH, TABS, 0, p.screen);
+        p.rect(0, top, WIDTH, top + 30, 0, p.soft);
+        p.play(WIDTH / 2f, top + 15, 7, p.line);
+        p.statusBar(p.line);
+        p.text(22, STATUS + 6, 16, p.line);
+        p.text(42, STATUS + 6, 14, p.line);
+        p.circle(72, 110, 2.6f, p.line);
+        p.circle(72, 119, 2.6f, p.line);
+        p.text(4, 132, 52, p.line);
+        p.tabBar();
+        p.navigationBar();
+    }
+
+    /** The four buttons down the right, solid, then as rings with the video showing through. */
+    static void outlineButtons(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        for (int button = 0; button < 4; button++) {
+            float middle = TABS - 44 + button * 9;
+            p.circle(72, middle, 3.2f, on ? p.block : p.accent);
+            if (on) p.ring(72, middle, 3.2f, 1, p.accent);
+        }
+    }
+
     static void fillVideo(Phone p, boolean on) {
         if (on) {
             feed(p, USUAL, 0);
@@ -527,5 +581,22 @@ final class FeedSketches {
         p.text(6, 142, 40, p.line);
         p.text(6, 150, 30, p.line);
         p.navigationBar();
+    }
+
+    static void pausedFindSong(Phone p, boolean on) {
+        paused(p, on, WIDTH / 2f - 21);
+    }
+
+    static void pausedTranslate(Phone p, boolean on) {
+        paused(p, on, WIDTH / 2f + 21);
+    }
+
+    /** A paused video's play icon, with a button and its name [on] one side of it. */
+    private static void paused(Phone p, boolean on, float center) {
+        feed(p, USUAL, 0);
+        p.play(WIDTH / 2f, 76, 14, p.line);
+        if (!on) return;
+        p.circle(center, 76, 6, p.accent);
+        p.text(center - 6, 86, 12, p.accent);
     }
 }
