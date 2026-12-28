@@ -2625,6 +2625,15 @@
           "values": null
         },
         {
+          "key": "comment_font",
+          "title": "Default: comment font",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
           "key": "comment_links",
           "title": "Default: comment links",
           "description": null,
@@ -2906,6 +2915,15 @@
         {
           "key": "larger_comment_like_target",
           "title": "Default: larger comment like target",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "reply_only_from_reply_button",
+          "title": "Default: reply only from reply button",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7296,7 +7314,7 @@
     },
     {
       "name": "Hide feed save button",
-      "description": "Removes the save button from the right side of the feed, for a cleaner screen. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Removes the Favorites button from the right side of the feed, for a cleaner screen. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -10260,6 +10278,15 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        },
+        {
+          "key": "mark_kept_unsent_with_bin",
+          "title": "Default: mark kept unsent with bin",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -11645,6 +11672,15 @@
         {
           "key": "swipe_in_app_alerts_away",
           "title": "Default: swipe in app alerts away",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "notification_log",
+          "title": "Default: notification log",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

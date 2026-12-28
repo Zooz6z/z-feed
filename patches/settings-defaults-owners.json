@@ -200,6 +200,7 @@
       "COMMENT_EXPORT",
       "COMMENT_SEARCH_FOLDED",
       "COMMENT_BRACKET_EMOJI",
+      "COMMENT_FONT",
       "COMMENT_LINKS",
       "FOLD_LONG_COMMENTS",
       "FOLD_LONG_COMMENTS_LINES",
@@ -231,7 +232,8 @@
       "SHARE_ANY_COMMENT",
       "COMMENT_SHARE_PANEL",
       "REPOST_FROM_COMMENT_MENU",
-      "LARGER_COMMENT_LIKE_TARGET"
+      "LARGER_COMMENT_LIKE_TARGET",
+      "REPLY_ONLY_FROM_REPLY_BUTTON"
     ],
     "Confirm feed interactions": [
       "CONFIRM_FOLLOW",
@@ -822,7 +824,8 @@
     ],
     "Keep unsent messages": [
       "KEEP_UNSENT_MESSAGES",
-      "MARK_KEPT_UNSENT_MESSAGES"
+      "MARK_KEPT_UNSENT_MESSAGES",
+      "MARK_KEPT_UNSENT_WITH_BIN"
     ],
     "Keep your LIVE's quality up": [
       "KEEP_LIVE_QUALITY_UP"
@@ -937,7 +940,8 @@
       "HIDE_MESSAGE_STREAKS",
       "HIDE_STREAK_PET",
       "HIDE_STREAK_POPUPS",
-      "SWIPE_IN_APP_ALERTS_AWAY"
+      "SWIPE_IN_APP_ALERTS_AWAY",
+      "NOTIFICATION_LOG"
     ],
     "Open external links directly": [
       "OPEN_EXTERNAL_LINKS"
@@ -1275,6 +1279,7 @@
     "REMOTE_CONFIG_STAMP": "Runtime state or legacy migration data; not a configurable feature default.",
     "AUTO_STREAK_STATE": "Runtime state or legacy migration data; not a configurable feature default.",
     "AUTO_STREAK_MISSED": "Runtime state or legacy migration data; not a configurable feature default.",
+    "REGION_FORCED_COUNTRY": "Runtime state or legacy migration data; not a configurable feature default.",
     "AMOLED_SWITCH_BUILT_IN": "Runtime state or legacy migration data; not a configurable feature default.",
     "AD_SPLIT_CARRIED": "Runtime state or legacy migration data; not a configurable feature default.",
     "LIVE_ROOM_INFO_COLLAPSED": "Runtime state or legacy migration data; not a configurable feature default.",
