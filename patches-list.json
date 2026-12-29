@@ -16252,6 +16252,42 @@
           "values": null
         },
         {
+          "key": "comment_translation_service",
+          "title": "Default: comment translation service",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "tiktok",
+          "values": null
+        },
+        {
+          "key": "comment_translation_key",
+          "title": "Default: comment translation key",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "comment_translation_base_url",
+          "title": "Default: comment translation base url",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "comment_translation_model",
+          "title": "Default: comment translation model",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "show_translation_settings",
           "title": "Default: show translation settings",
           "description": null,
