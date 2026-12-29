@@ -2447,6 +2447,7 @@
       "category": "Comments",
       "use": true,
       "dependencies": [
+        "Comment publish diagnostics",
         "Double-tap controls",
         "Patch",
         "Settings"
@@ -3970,7 +3971,7 @@
     },
     {
       "name": "Disable login requirement",
-      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch.",
+      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch. Watch LIVEs signed out under Playback plays a LIVE on tiktok.com's page inside TikTok while you're signed out.",
       "category": "Settings",
       "use": true,
       "dependencies": [
@@ -4004,7 +4005,17 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "live_signed_out",
+          "title": "Default: live signed out",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Disable screen capture detection",
@@ -8252,7 +8263,7 @@
     },
     {
       "name": "Hide read receipts",
-      "description": "Stops TikTok telling people you've read their messages. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
+      "description": "Stops TikTok telling people you've read their messages, or tells them only once you reply in that chat. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
       "category": "Inbox",
       "use": true,
       "dependencies": [
@@ -8291,6 +8302,15 @@
         {
           "key": "hide_read_receipts",
           "title": "Default: hide read receipts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "read_receipts_after_reply",
+          "title": "Default: read receipts after reply",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -9896,6 +9916,15 @@
         {
           "key": "background_replay",
           "title": "Default: background replay",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "background_next",
+          "title": "Default: background next",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -15237,6 +15266,56 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Skip sponsor reads",
+      "description": "Skips the part of a video where its English or Russian captions read out a sponsor message or ask you to use a promo code or link, and shows Undo. Works without Promo words, and a video without captions plays as usual. Starts off. Turn it on in Hushfeed settings > Feed filter.",
+      "category": "Playback",
+      "use": false,
+      "dependencies": [
+        "Feed filter",
+        "Patch",
+        "Subtitle tools"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.4.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.4.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024804020,
+                "ARMEABI_V7A": 2024804020,
+                "X86": 2024804020,
+                "X86_64": 2024804020
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "skip_sponsor_reads",
+          "title": "Default: skip sponsor reads",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         }
       ]

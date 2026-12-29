@@ -31,6 +31,8 @@ public class SettingsStatus {
     public static void enableCaptionsAvailable() { captionsAvailableEnabled = true; }
     public static boolean promoSkipEnabled;
     public static void enablePromoSkip() { promoSkipEnabled = true; }
+    public static boolean sponsorReadsEnabled;
+    public static void enableSponsorReads() { sponsorReadsEnabled = true; }
     public static boolean screenCaptureEnabled;
     public static void enableScreenCapture() { screenCaptureEnabled = true; }
     // Volatile because FeatureGateLearnMode reads it before taking its monitor, on TikTok's own
@@ -369,6 +371,13 @@ public class SettingsStatus {
 
     public static void enableTranslateInto() {
         translateIntoEnabled = true;
+    }
+
+    /** Translate comments hooked where TikTok keeps a comment's translation, so another service can write it (#852). */
+    public static boolean translationServiceEnabled = false;
+
+    public static void enableTranslationService() {
+        translationServiceEnabled = true;
     }
 
     /** Translate comments hooked the gates and toggle behind TikTok's translate button in the comment header. */
@@ -1437,6 +1446,9 @@ public class SettingsStatus {
     public static void enableNoScreenCaptureDetection() { noScreenCaptureDetectionEnabled = true; }
     public static boolean noLoginRequirementEnabled = false;
     public static void enableNoLoginRequirement() { noLoginRequirementEnabled = true; }
+    /** Watch LIVEs signed out: a LIVE entry's signed-out branch asks the extension first (#823). */
+    public static boolean liveSignedOutEnabled = false;
+    public static void enableLiveSignedOut() { liveSignedOutEnabled = true; }
     public static boolean googleLoginFixEnabled = false;
     public static void enableGoogleLoginFix() { googleLoginFixEnabled = true; }
     public static boolean spotifyLoginFixEnabled = false;

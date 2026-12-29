@@ -594,6 +594,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting BACKGROUND_REPLAY = new BooleanSetting(
             "background_replay", FALSE, false, Setting.parent(BACKGROUND_PLAY));
+    /**
+     * Play the next video in the background (#99): a video that ends while TikTok plays in the
+     * background moves the feed on to the next one. Read at each end, so no restart.
+     */
+    public static final BooleanSetting BACKGROUND_NEXT = new BooleanSetting(
+            "background_next", FALSE, false, Setting.parent(BACKGROUND_PLAY));
     public static final BooleanSetting HIDE_LAUNCHER_SHORTCUTS =
             new BooleanSetting("hide_launcher_shortcuts", FALSE);
     public static final BooleanSetting LAUNCHER_SAVED_COLLECTIONS =
@@ -710,6 +716,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_READ_RECEIPTS =
             new BooleanSetting("hide_read_receipts", FALSE);
+    /**
+     * Lets a chat's read receipts through for a while after you send a message in it, so a chat reads as seen
+     * once you reply. Off by default. See HideReadReceipts.
+     */
+    public static final BooleanSetting READ_RECEIPTS_AFTER_REPLY = new BooleanSetting(
+            "read_receipts_after_reply", FALSE, false, Setting.parent(HIDE_READ_RECEIPTS));
     /**
      * Dispatches one message per selected chat a day at {@link #AUTO_STREAK_MINUTE},
      * so a streak with them keeps going on a day nobody opens the app. Off by default. See
@@ -838,6 +850,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SKIP_PROMO_LINES = new BooleanSetting("skip_promo_lines", FALSE);
     public static final StringSetting SKIP_PROMO_WORDS =
             new FeedRuleStringSetting("skip_promo_words", false);
+    /** Skip sponsor reads (#853): seek past English and Russian sponsor reads the captions spell out. */
+    public static final BooleanSetting SKIP_SPONSOR_READS = new BooleanSetting("skip_sponsor_reads", FALSE);
     public static final StringSetting BLOCKED_CREATORS =
             new FeedRuleStringSetting("blocked_creators", true);
     public static final StringSetting LOCAL_HIDDEN_CREATORS =
@@ -1122,6 +1136,49 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COMMENT_TRANSLATION_TURNED_OFF =
             new BooleanSetting("comment_translation_turned_off", FALSE, false, false);
     /**
+     * Who writes a comment's translation (#852): TikTok's own translator, or the reader's DeepL,
+     * Google Cloud Translation or OpenAI-compatible account (ServiceTranslations). Read as each
+     * translation lands, so it takes no restart.
+     */
+    public static final StringSetting COMMENT_TRANSLATION_SERVICE =
+            new StringSetting("comment_translation_service", "tiktok");
+    private static final Setting.Availability ANOTHER_TRANSLATION_SERVICE = new Setting.Availability() {
+        @Override
+        public boolean isAvailable() {
+            return !"tiktok".equals(app.morphe.extension.tiktok.translation.TranslationService.named(
+                    COMMENT_TRANSLATION_SERVICE.savedValue()));
+        }
+
+        @Override
+        public java.util.List<Setting<?>> getParentSettings() {
+            return Collections.singletonList(COMMENT_TRANSLATION_SERVICE);
+        }
+    };
+    private static final Setting.Availability OPENAI_COMPATIBLE_SERVICE = new Setting.Availability() {
+        @Override
+        public boolean isAvailable() {
+            return "openai".equals(app.morphe.extension.tiktok.translation.TranslationService.named(
+                    COMMENT_TRANSLATION_SERVICE.savedValue()));
+        }
+
+        @Override
+        public java.util.List<Setting<?>> getParentSettings() {
+            return Collections.singletonList(COMMENT_TRANSLATION_SERVICE);
+        }
+    };
+    /**
+     * The reader's key for that service. Saved sealed with the phone's keystore key, and left out
+     * of backups, presets and the diagnostic report like the proxy password.
+     */
+    public static final StringSetting COMMENT_TRANSLATION_KEY = new StringSetting(
+            "comment_translation_key", "", false, false, null, ANOTHER_TRANSLATION_SERVICE);
+    /** Where an OpenAI-compatible service answers, up to its version (/v1). */
+    public static final StringSetting COMMENT_TRANSLATION_BASE_URL = new StringSetting(
+            "comment_translation_base_url", "", false, OPENAI_COMPATIBLE_SERVICE);
+    /** The model an OpenAI-compatible service is asked to translate with. */
+    public static final StringSetting COMMENT_TRANSLATION_MODEL = new StringSetting(
+            "comment_translation_model", "", false, OPENAI_COMPATIBLE_SERVICE);
+    /**
      * TikTok's translation for accounts it takes it away from (#143): the rows on its own Settings
      * and privacy > Language page, and See translation on videos. Restart-gated: the Language page
      * asks each time it opens, but the videos' answer is read once per process.
@@ -1225,6 +1282,11 @@ public class Settings extends BaseSettings {
      * Read each time a preview would start its countdown, so no restart.
      */
     public static final BooleanSetting STOP_LIVE_AUTO_ENTER = new BooleanSetting("stop_live_auto_enter", FALSE);
+    /**
+     * Signed out, a tapped LIVE opens its web page in the browser instead of TikTok's sign-in
+     * screen (#823); the Disable login requirement patch. Read on every tap, so no restart.
+     */
+    public static final BooleanSetting LIVE_SIGNED_OUT = new BooleanSetting("live_signed_out", FALSE);
     /**
      * Hides the Service+ row under a LIVE preview in the feed; the LIVE controls patch. Read each
      * time the row would show, so no restart.
@@ -1641,7 +1703,9 @@ public class Settings extends BaseSettings {
      * Shows TikTok's own Auto scroll row in the press-and-hold menu, for accounts outside its
      * rollout, without Auto-advance (#674, #638). Auto-advance shows the row too, but it also turns
      * auto scroll on by itself every time TikTok starts; with this alone nothing scrolls until you
-     * pick Auto scroll in the menu, and TikTok runs it from there. The hide switch above wins.
+     * pick Auto scroll in the menu, and TikTok runs it from there. Picking it there also sets
+     * Auto-advance to match, so the choice lasts after TikTok closes (#732, see
+     * AutoAdvance.menuAutoScroll). The hide switch above wins.
      */
     public static final BooleanSetting AUTO_SCROLL_IN_MENU = new BooleanSetting(
             "auto_scroll_in_menu", FALSE, true, Setting.parentNot(AUTO_ADVANCE_HIDE_PANEL_ACTION));
@@ -2157,7 +2221,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_RAIL_FOLLOW = new BooleanSetting("hide_rail_follow", FALSE);
     /** Retired for {@link #VIDEO_BUTTONS_PLACE}; read once by migrateVideoButtons. */
     public static final BooleanSetting BOTTOM_VIDEO_ACTIONS = new BooleanSetting("bottom_video_actions", FALSE);
-    /** Where the video's buttons go: "right" as TikTok has them, "left" or "below" the caption. */
+    /** Where the video's buttons go: "right" as TikTok has them, "left", "below" the caption or "hidden" (main feed only). */
     public static final StringSetting VIDEO_BUTTONS_PLACE = new StringSetting("video_buttons_place", "right");
     public static final BooleanSetting HIDE_RAIL_LIKE = new BooleanSetting("hide_rail_like", FALSE);
     public static final BooleanSetting HIDE_RAIL_COMMENTS = new BooleanSetting("hide_rail_comments", FALSE);

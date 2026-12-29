@@ -313,6 +313,9 @@
       "morphe_debug_stacktrace",
       "morphe_debug_toast_on_error"
     ],
+    "Disable login requirement": [
+      "live_signed_out"
+    ],
     "Disable telemetry": [
       "disable_analytics"
     ],
@@ -657,7 +660,8 @@
       "story_highlights"
     ],
     "Hide read receipts": [
-      "hide_read_receipts"
+      "hide_read_receipts",
+      "read_receipts_after_reply"
     ],
     "Hide search suggestions": [
       "hide_search_rewards",
@@ -801,7 +805,8 @@
     "Keep playing in the background": [
       "background_play",
       "background_play_menu",
-      "background_replay"
+      "background_replay",
+      "background_next"
     ],
     "Keep pulled sounds": [
       "keep_pulled_sounds"
@@ -1194,6 +1199,9 @@
     "Skip passkey sign-in": [
       "skip_passkey_sign_in"
     ],
+    "Skip sponsor reads": [
+      "skip_sponsor_reads"
+    ],
     "Skip the splash ad": [
       "skip_splash_ad"
     ],
@@ -1262,6 +1270,10 @@
       "no_video_auto_translate",
       "translate_into",
       "comment_translate_button",
+      "comment_translation_service",
+      "comment_translation_key",
+      "comment_translation_base_url",
+      "comment_translation_model",
       "show_translation_settings"
     ],
     "Translate one comment": [
@@ -1644,6 +1656,12 @@
       "default": 1000,
       "minimum": 0,
       "maximum": 30000
+    },
+    "background_next": {
+      "field": "BACKGROUND_NEXT",
+      "key": "background_next",
+      "type": "boolean",
+      "default": false
     },
     "background_play": {
       "field": "BACKGROUND_PLAY",
@@ -2163,11 +2181,35 @@
       "type": "boolean",
       "default": false
     },
+    "comment_translation_base_url": {
+      "field": "COMMENT_TRANSLATION_BASE_URL",
+      "key": "comment_translation_base_url",
+      "type": "string",
+      "default": ""
+    },
+    "comment_translation_key": {
+      "field": "COMMENT_TRANSLATION_KEY",
+      "key": "comment_translation_key",
+      "type": "string",
+      "default": ""
+    },
     "comment_translation_languages": {
       "field": "COMMENT_TRANSLATION_LANGUAGES",
       "key": "comment_translation_languages",
       "type": "string",
       "default": ""
+    },
+    "comment_translation_model": {
+      "field": "COMMENT_TRANSLATION_MODEL",
+      "key": "comment_translation_model",
+      "type": "string",
+      "default": ""
+    },
+    "comment_translation_service": {
+      "field": "COMMENT_TRANSLATION_SERVICE",
+      "key": "comment_translation_service",
+      "type": "string",
+      "default": "tiktok"
     },
     "comments_full_height": {
       "field": "COMMENTS_FULL_HEIGHT",
@@ -5265,6 +5307,12 @@
       "type": "boolean",
       "default": false
     },
+    "live_signed_out": {
+      "field": "LIVE_SIGNED_OUT",
+      "key": "live_signed_out",
+      "type": "boolean",
+      "default": false
+    },
     "live_start_quality": {
       "field": "LIVE_START_QUALITY",
       "key": "live_start_quality",
@@ -6085,6 +6133,12 @@
       "type": "boolean",
       "default": false
     },
+    "read_receipts_after_reply": {
+      "field": "READ_RECEIPTS_AFTER_REPLY",
+      "key": "read_receipts_after_reply",
+      "type": "boolean",
+      "default": false
+    },
     "received_dm_translation_preview": {
       "field": "RECEIVED_DM_TRANSLATION_PREVIEW",
       "key": "received_dm_translation_preview",
@@ -6860,6 +6914,12 @@
     "skip_splash_ad": {
       "field": "SKIP_SPLASH_AD",
       "key": "skip_splash_ad",
+      "type": "boolean",
+      "default": false
+    },
+    "skip_sponsor_reads": {
+      "field": "SKIP_SPONSOR_READS",
+      "key": "skip_sponsor_reads",
       "type": "boolean",
       "default": false
     },
