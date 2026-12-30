@@ -93,6 +93,8 @@ public class SettingsStatus {
     public static boolean bottomTabLabelsEnabled = false;
     /** Feed tab navigation found the App AB class's typed object getter, which the bar's layout comes through. */
     public static boolean discoverTabEnabled = false;
+    /** Whether TikTok's list of bottom tabs can take more than one tab from the second spot. */
+    public static boolean severalBottomTabsEnabled = false;
     /** Playback speed found the on-screen player's progress report, so a strip can drag the speed. */
     public static boolean liveSpeedEnabled = false;
     public static boolean longPressSpeedLockEnabled = false;
@@ -238,6 +240,9 @@ public class SettingsStatus {
     public static boolean lengthLimitsEnabled = false;
     public static boolean keepFavoritesTabEnabled = false;
     public static boolean followStatusEnabled = false;
+    /** Show follow status's Use default photo row in TikTok's Change photo sheet (#815), which a
+     *  build other than the declared ones can leave out while the rest of the patch applies. */
+    public static boolean defaultPhotoRowEnabled = false;
     public static boolean copyIdsEnabled = false;
     public static boolean hideFeedLiveButtonEnabled = false;
     /** The side menu half of Hide feed LIVE button, which a build other than the declared one
@@ -520,6 +525,10 @@ public class SettingsStatus {
 
     public static void enableBottomBarHeight() {
         bottomBarHeightEnabled = true;
+    }
+
+    public static void enableSeveralBottomTabs() {
+        severalBottomTabsEnabled = true;
     }
 
     public static void enableDiscoverTab() {
@@ -1055,6 +1064,10 @@ public class SettingsStatus {
 
     public static void enableFollowStatus() {
         followStatusEnabled = true;
+    }
+
+    public static void enableDefaultPhotoRow() {
+        defaultPhotoRowEnabled = true;
     }
 
     public static void enableCopyIds() {

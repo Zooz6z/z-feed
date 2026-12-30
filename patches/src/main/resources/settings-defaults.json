@@ -181,7 +181,11 @@
       "camera_mic_indicator"
     ],
     "Comment sort controls": [
-      "comment_sort_controls"
+      "comment_sort_controls",
+      "comment_sort_hide_newest",
+      "comment_sort_hide_media",
+      "comment_sort_hide_creator",
+      "comment_sort_by_likes"
     ],
     "Comment tools": [
       "pause_on_comments",
@@ -488,6 +492,13 @@
       "search_instead_of_home",
       "search_bottom_tab",
       "bottom_shortcut_tab",
+      "bottom_bar_like",
+      "bottom_bar_comments",
+      "bottom_bar_save",
+      "bottom_bar_share",
+      "bottom_bar_order",
+      "bottom_bar_removed",
+      "bottom_bar_names",
       "start_page",
       "exit_with_one_back",
       "show_feed_buttons",
@@ -735,6 +746,7 @@
       "glass_blur_strength",
       "glass_opacity",
       "glass_bar_height",
+      "glass_bar_width",
       "glass_corners",
       "glass_tab_slide",
       "glass_liquid_hold",
@@ -1101,6 +1113,7 @@
     "Share sheet tools": [
       "hide_share_channels",
       "keep_share_repost",
+      "keep_share_copy_link",
       "hide_share_actions",
       "share_action_layout",
       "long_press_action_layout",
@@ -1173,7 +1186,8 @@
       "local_profile_count_values",
       "local_other_profile_values",
       "hide_my_profile_photo",
-      "hide_profile_photo_plus"
+      "hide_profile_photo_plus",
+      "default_profile_photo_row"
     ],
     "Show the progress bar": [
       "show_seekbar",
@@ -1843,11 +1857,53 @@
       "type": "boolean",
       "default": false
     },
+    "bottom_bar_comments": {
+      "field": "BOTTOM_BAR_COMMENTS",
+      "key": "bottom_bar_comments",
+      "type": "boolean",
+      "default": false
+    },
     "bottom_bar_height": {
       "field": "BOTTOM_BAR_HEIGHT",
       "key": "bottom_bar_height",
       "type": "string",
       "default": "tiktok"
+    },
+    "bottom_bar_like": {
+      "field": "BOTTOM_BAR_LIKE",
+      "key": "bottom_bar_like",
+      "type": "boolean",
+      "default": false
+    },
+    "bottom_bar_names": {
+      "field": "BOTTOM_BAR_NAMES",
+      "key": "bottom_bar_names",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_order": {
+      "field": "BOTTOM_BAR_ORDER",
+      "key": "bottom_bar_order",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_removed": {
+      "field": "BOTTOM_BAR_REMOVED",
+      "key": "bottom_bar_removed",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_save": {
+      "field": "BOTTOM_BAR_SAVE",
+      "key": "bottom_bar_save",
+      "type": "boolean",
+      "default": false
+    },
+    "bottom_bar_share": {
+      "field": "BOTTOM_BAR_SHARE",
+      "key": "bottom_bar_share",
+      "type": "boolean",
+      "default": false
     },
     "bottom_navigation": {
       "field": "BOTTOM_NAVIGATION",
@@ -2169,9 +2225,33 @@
       "minimum": 40,
       "maximum": 100
     },
+    "comment_sort_by_likes": {
+      "field": "COMMENT_SORT_BY_LIKES",
+      "key": "comment_sort_by_likes",
+      "type": "boolean",
+      "default": false
+    },
     "comment_sort_controls": {
       "field": "COMMENT_SORT_CONTROLS",
       "key": "comment_sort_controls",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_creator": {
+      "field": "COMMENT_SORT_HIDE_CREATOR",
+      "key": "comment_sort_hide_creator",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_media": {
+      "field": "COMMENT_SORT_HIDE_MEDIA",
+      "key": "comment_sort_hide_media",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_newest": {
+      "field": "COMMENT_SORT_HIDE_NEWEST",
+      "key": "comment_sort_hide_newest",
       "type": "boolean",
       "default": false
     },
@@ -2414,6 +2494,12 @@
       "key": "date_saves_by_post_time",
       "type": "boolean",
       "default": false
+    },
+    "default_profile_photo_row": {
+      "field": "DEFAULT_PROFILE_PHOTO_ROW",
+      "key": "default_profile_photo_row",
+      "type": "boolean",
+      "default": true
     },
     "default_speed": {
       "field": "DEFAULT_SPEED",
@@ -3306,6 +3392,12 @@
       "key": "glass_bar_motion",
       "type": "boolean",
       "default": false
+    },
+    "glass_bar_width": {
+      "field": "GLASS_BAR_WIDTH",
+      "key": "glass_bar_width",
+      "type": "string",
+      "default": "standard"
     },
     "glass_blur_strength": {
       "field": "GLASS_BLUR_STRENGTH",
@@ -5022,6 +5114,12 @@
     "keep_pulled_sounds": {
       "field": "KEEP_PULLED_SOUNDS",
       "key": "keep_pulled_sounds",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_share_copy_link": {
+      "field": "KEEP_SHARE_COPY_LINK",
+      "key": "keep_share_copy_link",
       "type": "boolean",
       "default": false
     },
