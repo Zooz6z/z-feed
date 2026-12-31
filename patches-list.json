@@ -5691,6 +5691,15 @@
           "values": null
         },
         {
+          "key": "feed_tab_order",
+          "title": "Default: feed tab order",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "feed_navigation_block_new_tabs",
           "title": "Default: feed navigation block new tabs",
           "description": null,
@@ -11595,6 +11604,15 @@
           "values": null
         },
         {
+          "key": "feed_muted_at_launch",
+          "title": "Default: feed muted at launch",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "feed_mute_button",
           "title": "Default: feed mute button",
           "description": null,
@@ -13947,6 +13965,7 @@
       "category": "Settings",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "Patch"
       ],
       "compatiblePackages": {
