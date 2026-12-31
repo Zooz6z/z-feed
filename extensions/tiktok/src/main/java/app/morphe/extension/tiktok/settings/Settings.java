@@ -980,6 +980,13 @@ public class Settings extends BaseSettings {
             true,
             Setting.parent(FEED_NAVIGATION)
     );
+    /** Feed tabs to keep's tabs in the order picked for the strip (#867). Empty keeps TikTok's. */
+    public static final StringSetting FEED_TAB_ORDER = new StringSetting(
+            "feed_tab_order",
+            "",
+            true,
+            Setting.parent(FEED_NAVIGATION)
+    );
     public static final BooleanSetting FEED_NAVIGATION_BLOCK_NEW_TABS = new BooleanSetting(
             "feed_navigation_block_new_tabs",
             FALSE,
@@ -1918,6 +1925,8 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting FEED_MUTED = new BooleanSetting("feed_muted", FALSE, false, false);
     public static final BooleanSetting FEED_MUTE_BUTTON = new BooleanSetting("feed_mute_button", FALSE);
+    /** Turns Mute feed videos back on as each launch makes its feed, whatever the button was left at. */
+    public static final BooleanSetting FEED_MUTED_AT_LAUNCH = new BooleanSetting("feed_muted_at_launch", FALSE);
     /** A save button on the video itself, so a save doesn't start with a long press or the share sheet (#299). */
     public static final BooleanSetting DOWNLOAD_BUTTON = new BooleanSetting("download_button", FALSE);
     /** How big Hushfeed's buttons on videos are, in dp (#433). */

@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Rimuovi la mia foto su questo telefono
 Your real profile photo shows again on this phone.	La tua vera foto profilo torna a vedersi su questo telefono.
 Your real photo is back	La tua foto vera è tornata
 Keep a notification log	Tieni un registro delle notifiche
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Conserva ora, titolo e testo di ogni notifica che TikTok mostra, solo su questo telefono. Un Mi piace o una richiesta di follow ritirati restano nel registro anche dopo che TikTok ne rimuove la notifica. Caricamenti, LIVE e altre notifiche in corso non vengono salvati.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Conserva solo su questo telefono ciò che TikTok ti segnala, con l'ora: notifiche, avvisi che compaiono mentre TikTok è aperto e ciò che mostra l'elenco Attività. Un Mi piace o una richiesta di follow ritirati restano nel registro, a meno che non siano stati ritirati prima di arrivare a questo telefono.
 Show the notification log	Mostra il registro delle notifiche
 Lists the notifications kept, newest first.	Elenca le notifiche conservate, dalla più recente.
 The notification log is empty	Il registro delle notifiche è vuoto
@@ -4999,3 +4999,39 @@ Glass	Vetro
 Size and names	Dimensioni e nomi
 Highlight	Evidenziazione
 Behind the bar	Dietro la barra
+Export your account lists	Esporta gli elenchi del tuo account
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Salva i tuoi repost, Mi piace, Preferiti, commenti, seguiti e account bloccati come file CSV in Download/Hushfeed, uno per elenco. Non viene rimosso niente.
+Pick the lists to export	Scegli gli elenchi da esportare
+Export (%1$d)	Esporta (%1$d)
+Exporting: %1$s (%2$s)	Esportazione: %1$s (%2$s)
+Saved to %1$s	Salvato in %1$s
+%1$s couldn't be read. Try again in a moment.	Non è stato possibile leggere l'elenco «%1$s». Riprova tra un momento.
+Only the first %1$s rows are in the file.	Nel file ci sono solo le prime %1$s righe.
+Import creators to hide	Importa creator da nascondere
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Aggiunge gli account di un file a Creator nascosti su questo telefono: un elenco di seguiti o bloccati salvato da Hushfeed, un file di testo con un @username o un link al profilo per riga, oppure la tua esportazione dei dati di TikTok in formato JSON, da cui viene letto l'elenco dei bloccati. Non viene inviato niente a TikTok.
+No accounts found in that file. Choose another one.	Nessun account trovato in quel file. Scegline un altro.
+Creators added: %1$d. Already hidden: %2$d.	Creator aggiunti: %1$d. Già nascosti: %2$d.
+The list is full, so %1$d weren't added.	L'elenco è pieno, quindi %1$d non sono stati aggiunti.
+Reading the file	Lettura del file
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	Impostazioni separate per @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	Impostazioni separate per questo account
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	Tiene una copia delle impostazioni di Hushfeed solo per questo account, partendo da quelle attuali. Gli altri account mantengono le impostazioni condivise.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	Accedi a TikTok per dare a un account le sue impostazioni.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	Impossibile salvare le impostazioni di questo account. Riprova.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	Riavvia per usare le impostazioni di @%1$s
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	Riavvia per usare le impostazioni di questo account
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	Riavvia per usare le impostazioni condivise
+# context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
+Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Ordina i video che la griglia di un profilo ha caricato, con i video in evidenza davanti. I video caricati mentre scorri vengono ordinati insieme agli altri.
+audio delay, audio drift, out of sync, lip sync	ritardo audio, audio sfasato, non sincronizzato, sincronizzazione labiale
+Start every launch muted	Avvia sempre senza audio
+Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Ogni volta che TikTok si avvia, il feed parte senza audio, anche se l'ultima volta avevi attivato il suono.
+Taken back at %1$s	Ritirato il %1$s

@@ -4137,7 +4137,7 @@ Remove my photo on this phone,Hapus foto saya di ponsel ini
 Your real profile photo shows again on this phone.,Foto profil aslimu tampil lagi di ponsel ini.
 Your real photo is back,Foto aslimu kembali
 Keep a notification log,Simpan log notifikasi
-"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.","Menyimpan waktu, judul, dan teks setiap notifikasi yang ditampilkan TikTok, hanya di ponsel ini. Suka atau permintaan mengikuti yang ditarik tetap ada di log setelah TikTok menghapus notifikasinya. Unggahan, LIVE, dan notifikasi berjalan lainnya tidak disimpan."
+"Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.","Menyimpan hal yang diberitahukan TikTok beserta waktunya, hanya di ponsel ini: notifikasi, peringatan yang muncul saat TikTok terbuka, dan isi daftar Aktivitas. Suka atau permintaan mengikuti yang ditarik tetap ada di log, kecuali ditarik sebelum ponsel ini mengetahuinya."
 Show the notification log,Tampilkan log notifikasi
 "Lists the notifications kept, newest first.","Menampilkan notifikasi yang disimpan, terbaru lebih dulu."
 The notification log is empty,Log notifikasi kosong
@@ -4326,3 +4326,30 @@ Glass,Kaca
 Size and names,Ukuran dan nama
 Highlight,Sorotan
 Behind the bar,Di balik bilah
+Export your account lists,Ekspor daftar akunmu
+"Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.","Menyimpan postingan ulang, suka, Favorit, komentar, akun yang kamu ikuti, dan akun yang diblokir sebagai file CSV di Download/Hushfeed, satu file per daftar. Tidak ada yang dihapus."
+Pick the lists to export,Pilih daftar yang akan diekspor
+Export (%1$d),Ekspor (%1$d)
+Exporting: %1$s (%2$s),Mengekspor: %1$s (%2$s)
+Saved to %1$s,Disimpan di %1$s
+%1$s couldn't be read. Try again in a moment.,Tidak bisa membaca daftar %1$s. Coba lagi sebentar lagi.
+Only the first %1$s rows are in the file.,Hanya %1$s baris pertama yang ada di file.
+Import creators to hide,Impor kreator untuk disembunyikan
+"Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Menambahkan akun dalam file ke Kreator yang disembunyikan di ponsel ini: daftar yang diikuti atau diblokir yang disimpan Hushfeed, file teks berisi satu @username atau tautan profil per baris, atau ekspor data TikTok-mu dalam format JSON, yang daftar blokirnya dibaca. Tidak ada yang dikirim ke TikTok."
+No accounts found in that file. Choose another one.,Tidak ada akun di file itu. Pilih file lain.
+Creators added: %1$d. Already hidden: %2$d.,Kreator ditambahkan: %1$d. Sudah disembunyikan: %2$d.
+"The list is full, so %1$d weren't added.","Daftarnya penuh, jadi %1$d tidak ditambahkan."
+Reading the file,Membaca file
+Separate settings for @%1$s,Pengaturan terpisah untuk @%1$s
+Separate settings for this account,Pengaturan terpisah untuk akun ini
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.","Menyimpan salinan pengaturan Hushfeed khusus untuk akun ini, dimulai dari yang diatur sekarang. Akun lain tetap memakai pengaturan bersama."
+Sign in to TikTok to give an account its own settings.,Masuk ke TikTok untuk memberi akun pengaturannya sendiri.
+Couldn't save this account's settings. Try again.,Tidak bisa menyimpan pengaturan akun ini. Coba lagi.
+Restart to use @%1$s's settings,Mulai ulang untuk memakai pengaturan @%1$s
+Restart to use this account's settings,Mulai ulang untuk memakai pengaturan akun ini
+Restart to use the shared settings,Mulai ulang untuk memakai pengaturan bersama
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Mengurutkan video yang sudah dimuat di kisi profil, dan video yang disematkan tetap di depan. Video yang dimuat saat Anda menggulir ikut diurutkan bersama yang lain."
+"audio delay, audio drift, out of sync, lip sync","suara tertunda, suara bergeser, tidak sinkron, sinkron bibir"
+Start every launch muted,Selalu mulai tanpa suara
+"Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Setiap kali TikTok dibuka, feed dimulai tanpa suara, meskipun terakhir kali Anda menyalakan suara."
+Taken back at %1$s,Ditarik pada %1$s

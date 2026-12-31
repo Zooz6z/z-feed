@@ -745,6 +745,16 @@ public class SettingsStatus {
     }
 
     /**
+     * Always show publish date hooked TikTok Lite's own profile grid adapter to sort its loaded
+     * videos (#860), without TikTok's page loading, grid button and other grids.
+     */
+    public static boolean liteGridSortEnabled = false;
+
+    public static void enableLiteGridSort() {
+        liteGridSortEnabled = true;
+    }
+
+    /**
      * Downloads hooked TikTok Lite's readers of a video's download permissions (#588). Lite saves
      * with its own downloader, so of the Downloads page only Remove watermark reaches it.
      */
@@ -1145,6 +1155,20 @@ public class SettingsStatus {
 
     public static void enableFeedTextSize() {
         feedTextSizeEnabled = true;
+    }
+
+    /** Feed text sizes on TikTok Lite (#860): the description and author sizes, and none of the other rows. */
+    public static boolean liteFeedTextSizeEnabled = false;
+
+    public static void enableLiteFeedTextSize() {
+        liteFeedTextSizeEnabled = true;
+    }
+
+    /** The time over TikTok Lite's thin progress bar (#860): its switch, and none of the other bar extras. */
+    public static boolean liteSeekbarTimeEnabled = false;
+
+    public static void enableLiteSeekbarTime() {
+        liteSeekbarTimeEnabled = true;
     }
 
     /** Hide caption extras found where TikTok finishes a caption on this build and hooked it. */

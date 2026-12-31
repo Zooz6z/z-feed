@@ -4925,7 +4925,7 @@ Remove my photo on this phone	Usuń moje zdjęcie na tym telefonie
 Your real profile photo shows again on this phone.	Na tym telefonie znów widać twoje prawdziwe zdjęcie profilowe.
 Your real photo is back	Wróciło twoje prawdziwe zdjęcie
 Keep a notification log	Prowadź dziennik powiadomień
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Zapisuje tylko na tym telefonie godzinę, tytuł i treść każdego powiadomienia TikToka. Polubienie lub prośba o obserwowanie, które zostały cofnięte, zostają w dzienniku, gdy TikTok usunie powiadomienie. Przesyłanie, LIVE i inne trwające powiadomienia są pomijane.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Zapisuje tylko na tym telefonie to, o czym informuje cię TikTok, wraz z godziną: powiadomienia, alerty wysuwające się przy otwartym TikToku i to, co pokazuje lista Aktywność. Polubienie lub prośba o obserwowanie, które zostały cofnięte, zostają w dzienniku, chyba że cofnięto je, zanim telefon się o nich dowiedział.
 Show the notification log	Pokaż dziennik powiadomień
 Lists the notifications kept, newest first.	Wyświetla zapisane powiadomienia, od najnowszych.
 The notification log is empty	Dziennik powiadomień jest pusty
@@ -5156,3 +5156,39 @@ Behavior	Działanie
 TikTok shows no name under this button.	TikTok nie pokazuje nazwy pod tym przyciskiem.
 Home has to stay on the bar. You can still move it.	Główna musi zostać na pasku. Nadal możesz ją przesuwać.
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Wyłączone karty kanału zostają w menu Głównej, bez nazwy nad kanałem. Można też do nich dojść, przesuwając między kanałami. Uruchom ponownie TikToka, aby to zastosować.
+Export your account lists	Eksportuj listy swojego konta
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Zapisuje twoje reposty, polubienia, Ulubione, komentarze, obserwowanych i zablokowane konta jako pliki CSV w Download/Hushfeed, po jednym na listę. Nic nie jest usuwane.
+Pick the lists to export	Wybierz listy do eksportu
+Export (%1$d)	Eksportuj (%1$d)
+Exporting: %1$s (%2$s)	Eksportowanie: %1$s (%2$s)
+Saved to %1$s	Zapisano w %1$s
+%1$s couldn't be read. Try again in a moment.	Nie odczytano listy „%1$s”. Spróbuj za chwilę.
+Only the first %1$s rows are in the file.	W pliku jest tylko pierwszych %1$s wierszy.
+Import creators to hide	Importuj twórców do ukrycia
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Dodaje konta z pliku do listy Twórcy ukryci na tym telefonie: listę obserwowanych lub zablokowanych zapisaną przez Hushfeed, plik tekstowy z jednym @username lub linkiem do profilu w wierszu albo eksport danych TikToka w formacie JSON, z którego odczytywana jest lista zablokowanych. Nic nie jest wysyłane do TikToka.
+No accounts found in that file. Choose another one.	W tym pliku nie znaleziono kont. Wybierz inny.
+Creators added: %1$d. Already hidden: %2$d.	Dodani twórcy: %1$d. Już ukryci: %2$d.
+The list is full, so %1$d weren't added.	Lista jest pełna, więc nie dodano %1$d.
+Reading the file	Odczyt pliku
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	Osobne ustawienia dla @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	Osobne ustawienia dla tego konta
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	Zachowuje kopię ustawień Hushfeed tylko dla tego konta, zaczynając od obecnych. Pozostałe konta korzystają ze wspólnych ustawień.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	Zaloguj się w TikToku, aby dać kontu własne ustawienia.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	Nie zapisano ustawień tego konta. Spróbuj ponownie.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	Uruchom ponownie, aby użyć ustawień @%1$s
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	Uruchom ponownie, aby użyć ustawień tego konta
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	Uruchom ponownie, aby użyć wspólnych ustawień
+# context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
+Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Sortuje filmy wczytane w siatce profilu, z przypiętymi filmami na początku. Filmy wczytywane podczas przewijania są sortowane razem z resztą.
+audio delay, audio drift, out of sync, lip sync	opóźnienie dźwięku, przesunięcie dźwięku, brak synchronizacji, synchronizacja ust
+Start every launch muted	Zawsze zaczynaj bez dźwięku
+Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Przy każdym uruchomieniu TikToka kanał zaczyna się wyciszony, nawet jeśli ostatnio dźwięk był włączony.
+Taken back at %1$s	Cofnięto %1$s

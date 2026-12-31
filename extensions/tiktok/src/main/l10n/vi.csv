@@ -4135,7 +4135,7 @@ Remove my photo on this phone,Xóa ảnh của tôi trên điện thoại này
 Your real profile photo shows again on this phone.,Ảnh hồ sơ thật của bạn hiện lại trên điện thoại này.
 Your real photo is back,Ảnh thật của bạn đã trở lại
 Keep a notification log,Lưu nhật ký thông báo
-"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.","Lưu thời gian, tiêu đề và nội dung của mỗi thông báo TikTok hiển thị, chỉ trên điện thoại này. Lượt thích hoặc yêu cầu theo dõi bị rút lại vẫn còn trong nhật ký sau khi TikTok xóa thông báo. Không lưu tải lên, LIVE và các thông báo đang diễn ra khác."
+"Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.","Chỉ lưu trên điện thoại này những gì TikTok báo cho bạn, kèm thời gian: thông báo, cảnh báo trượt vào khi TikTok đang mở và những gì danh sách Hoạt động hiển thị. Lượt thích hoặc yêu cầu theo dõi bị rút lại vẫn còn trong nhật ký, trừ khi bị rút lại trước khi điện thoại này nhận được."
 Show the notification log,Xem nhật ký thông báo
 "Lists the notifications kept, newest first.","Liệt kê các thông báo đã lưu, mới nhất trước."
 The notification log is empty,Nhật ký thông báo trống
@@ -4324,3 +4324,30 @@ Glass,Kính
 Size and names,Kích thước và tên
 Highlight,Điểm nhấn
 Behind the bar,Phía sau thanh
+Export your account lists,Xuất các danh sách trong tài khoản của bạn
+"Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.","Lưu các bài đăng lại, lượt thích, mục Yêu thích, bình luận, tài khoản đang theo dõi và tài khoản bị chặn thành tệp CSV trong Download/Hushfeed, mỗi danh sách một tệp. Không có gì bị xóa."
+Pick the lists to export,Chọn các danh sách cần xuất
+Export (%1$d),Xuất (%1$d)
+Exporting: %1$s (%2$s),Đang xuất: %1$s (%2$s)
+Saved to %1$s,Đã lưu vào %1$s
+%1$s couldn't be read. Try again in a moment.,Không đọc được danh sách %1$s. Hãy thử lại sau giây lát.
+Only the first %1$s rows are in the file.,Tệp chỉ có %1$s dòng đầu tiên.
+Import creators to hide,Nhập nhà sáng tạo cần ẩn
+"Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Thêm các tài khoản trong một tệp vào Các nhà sáng tạo bị ẩn trên điện thoại này: danh sách đang theo dõi hoặc bị chặn mà Hushfeed đã lưu, tệp văn bản có một @username hoặc liên kết hồ sơ trên mỗi dòng, hoặc bản xuất dữ liệu TikTok của bạn ở định dạng JSON, từ đó danh sách chặn được đọc. Không có gì được gửi tới TikTok."
+No accounts found in that file. Choose another one.,Không tìm thấy tài khoản nào trong tệp đó. Hãy chọn tệp khác.
+Creators added: %1$d. Already hidden: %2$d.,Đã thêm nhà sáng tạo: %1$d. Đã ẩn từ trước: %2$d.
+"The list is full, so %1$d weren't added.",Danh sách đã đầy nên %1$d mục chưa được thêm.
+Reading the file,Đang đọc tệp
+Separate settings for @%1$s,Cài đặt riêng cho @%1$s
+Separate settings for this account,Cài đặt riêng cho tài khoản này
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.","Giữ một bản sao cài đặt Hushfeed chỉ cho tài khoản này, bắt đầu từ những gì đang đặt. Các tài khoản khác vẫn dùng cài đặt chung."
+Sign in to TikTok to give an account its own settings.,Đăng nhập TikTok để cho một tài khoản có cài đặt riêng.
+Couldn't save this account's settings. Try again.,Không thể lưu cài đặt của tài khoản này. Vui lòng thử lại.
+Restart to use @%1$s's settings,Khởi động lại để dùng cài đặt của @%1$s
+Restart to use this account's settings,Khởi động lại để dùng cài đặt của tài khoản này
+Restart to use the shared settings,Khởi động lại để dùng cài đặt chung
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Sắp xếp các video mà lưới trang cá nhân đã tải, với các video được ghim ở đầu. Video tải thêm khi bạn cuộn cũng được sắp xếp cùng những video khác."
+"audio delay, audio drift, out of sync, lip sync","âm thanh bị trễ, lệch tiếng, không đồng bộ, khớp khẩu hình"
+Start every launch muted,Luôn bắt đầu ở chế độ tắt tiếng
+"Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Mỗi lần TikTok khởi động, bảng tin bắt đầu ở chế độ tắt tiếng, kể cả khi lần trước bạn đã bật âm thanh."
+Taken back at %1$s,Đã rút lại lúc %1$s

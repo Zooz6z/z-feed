@@ -445,7 +445,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.SHOW_SEEKBAR
             ));
         }
-        if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarExtrasEnabled) {
+        // TikTok Lite draws the time over its thin bar (#860) and has none of the other extras.
+        if (SettingsStatus.showSeekbarEnabled
+                && (SettingsStatus.seekbarExtrasEnabled || SettingsStatus.liteSeekbarTimeEnabled)) {
             addPreference(new TogglePreference(
                     context,
                     "Show the time beside the progress bar",
@@ -453,6 +455,8 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "while it's on screen.",
                     Settings.SEEKBAR_TIME
             ));
+        }
+        if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarExtrasEnabled) {
             addPreference(new ChoicePreference(context, "Where the time goes",
                     Settings.SEEKBAR_TIME_PLACEMENT,
                     new String[]{"Beside the bar", "Above the bar"},
@@ -608,6 +612,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "from another app keeps playing while it's on. DMs, stories and LIVE "
                             + "keep their sound.",
                     Settings.FEED_MUTED));
+            addPreference(new TogglePreference(context, "Start every launch muted",
+                    "Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.",
+                    Settings.FEED_MUTED_AT_LAUNCH));
             addPreference(new TogglePreference(context, "Let other apps play until a video starts",
                     "Opening TikTok or your messages no longer pauses music from another app. "
                             + "TikTok takes the sound while a video plays and gives it back when you leave the video.",

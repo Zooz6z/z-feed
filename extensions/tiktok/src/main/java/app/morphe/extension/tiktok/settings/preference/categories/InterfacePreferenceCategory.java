@@ -56,6 +56,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.liteFeedOverlaysEnabled
                 || SettingsStatus.musicDiscSpinEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.liteFeedTextSizeEnabled
                 || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.hideFeedFollowButtonEnabled
                 || SettingsStatus.hideFeedSaveButtonEnabled
@@ -398,12 +399,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.authorRegionEnabled
                 || SettingsStatus.engagementRateEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.liteFeedTextSizeEnabled
                 || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.videoOverlaysEnabled
                 || SettingsStatus.liteFeedOverlaysEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Video info"));
-        if (SettingsStatus.feedTextSizeEnabled) {
+        // TikTok Lite (#860) gets the two sizes, and none of the color, backdrop or name rows.
+        if (SettingsStatus.feedTextSizeEnabled || SettingsStatus.liteFeedTextSizeEnabled) {
             NumberInputPreference descriptionSize = new NumberInputPreference(context, "Description text size",
                     L10n.f(context, "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.",
                             FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
@@ -420,6 +423,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             };
             authorSize.zeroMeans("TikTok's size");
             addPreference(authorSize);
+        }
+        if (SettingsStatus.feedTextSizeEnabled) {
             addPreference(new ChoicePreference(context, "Video text color", Settings.FEED_TEXT_COLOR,
                     new String[]{"TikTok's color", "White", "Light gray", "Gray", "Black", "Yellow"},
                     new String[]{"off", "white", "light_gray", "gray", "black", "yellow"})
@@ -514,6 +519,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Takes the view count and its play icon off each video on profile grids. Dates, lengths and the engagement rate you turned on move up in its place.",
                     Settings.HIDE_GRID_VIEW_COUNT
             ));
+            // TikTok Lite sorts what its own grid has loaded (#860), without TikTok's page loading
+            // or grid button, so its note says only that.
+            if (SettingsStatus.liteGridSortEnabled && !SettingsStatus.publishDateGridsEnabled) {
+                addProfileGridSortRows(context,
+                        "Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.");
+            }
         }
         if (SettingsStatus.alwaysShowPublishDateEnabled && SettingsStatus.publishDateGridsEnabled) {
             addPreference(new TogglePreference(
@@ -529,21 +540,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.",
                     Settings.GRID_GAP, "%1$s dp", "%1$s dp").zeroMeans("Default"));
             if (SettingsStatus.gridSortEnabled) {
-                addPreference(new ChoicePreference(context, "Sort loaded videos on profile grids",
-                        Settings.PROFILE_GRID_SORT,
-                        new String[]{"Original order", "Newest first", "Oldest first", "Longest first",
-                                "Shortest first", "Most viewed first", "Least viewed first",
-                                "Most liked first", "Least liked first"},
-                        new String[]{"off", "newest", "oldest", "longest", "shortest", "most_viewed",
-                                "least_viewed", "most_liked", "least_liked"})
-                        .withNote(L10n.f(context, "Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there.",
-                                java.text.NumberFormat.getIntegerInstance().format(GridSort.LOAD_CAP))));
-                addPreference(new TogglePreference(
-                        context,
-                        "Sort pinned videos with the rest",
-                        "Pinned videos take their place in the order instead of staying at the top, so Newest first puts them at the date they were posted.",
-                        Settings.SORT_PINNED_WITH_REST
-                ));
+                addProfileGridSortRows(context,
+                        L10n.f(context, "Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there.",
+                                java.text.NumberFormat.getIntegerInstance().format(GridSort.LOAD_CAP)));
                 if (SettingsStatus.likedGridSortEnabled) {
                     addPreference(new ChoicePreference(context, "Sort loaded videos on Liked grids",
                             Settings.LIKED_GRID_SORT,
@@ -752,6 +751,24 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.",
                     Settings.FEED_TEXT_RAISE, "%1$s dp", "%1$s dp").zeroMeans("Off"));
         }
+    }
+
+    /** The profile grid order and its pinned videos row, with the note that fits the app's grid. */
+    private void addProfileGridSortRows(Context context, CharSequence note) {
+        addPreference(new ChoicePreference(context, "Sort loaded videos on profile grids",
+                Settings.PROFILE_GRID_SORT,
+                new String[]{"Original order", "Newest first", "Oldest first", "Longest first",
+                        "Shortest first", "Most viewed first", "Least viewed first",
+                        "Most liked first", "Least liked first"},
+                new String[]{"off", "newest", "oldest", "longest", "shortest", "most_viewed",
+                        "least_viewed", "most_liked", "least_liked"})
+                .withNote(note));
+        addPreference(new TogglePreference(
+                context,
+                "Sort pinned videos with the rest",
+                "Pinned videos take their place in the order instead of staying at the top, so Newest first puts them at the date they were posted.",
+                Settings.SORT_PINNED_WITH_REST
+        ));
     }
 
     private void addAroundTheVideo(Context context) {
