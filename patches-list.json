@@ -16099,6 +16099,55 @@
       ]
     },
     {
+      "name": "Show who liked a video",
+      "description": "Keeps the names from notifications like \"Anna liked a video you reposted\" and shows them on the video, above the creator's name. They stay on this phone only. Starts off. Turn it on in Hushfeed settings > Inbox.",
+      "category": "Inbox",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.4.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.4.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024804020,
+                "ARMEABI_V7A": 2024804020,
+                "X86": 2024804020,
+                "X86_64": 2024804020
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "video_likes",
+          "title": "Default: video likes",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Skip content warnings",
       "description": "Plays videos without the warning screen you'd have to tap through first, and can hide the Check sources and Check your sources banners. TikTok's flashing-lights warning stays unless you skip that one too. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Feed",
